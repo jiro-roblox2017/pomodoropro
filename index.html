@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Timer (v4)</title>
+  <title>Timer (v5)</title>
   <style>
     html, body {
       margin: 0;
@@ -89,8 +89,17 @@
       border: 3px solid #FF9600;
       border-radius: 16px;
       background: #fff;
-      padding: 12px 16px;
+      padding: 10px 16px 12px;
       box-shadow: 0 0 0 3px rgba(255, 150, 0, 0.22);
+    }
+
+    .streak-header {
+      font-size: 16px;
+      font-weight: bold;
+      color: #FF9600;
+      text-align: center;
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
     }
 
     .streak-days {
@@ -298,6 +307,7 @@
 
       <!-- ③ Duolingo風 連続記録枠 -->
       <div class="streak-card">
+        <div class="streak-header" id="streakCountText">6日連続！</div>
         <div class="streak-days" id="streakDays"></div>
       </div>
     </div>
@@ -347,8 +357,42 @@
       { label: "音: 大", gain: 0.32 }
     ];
 
+    const STORAGE_STREAK_KEY = "pomodoropro_streak_v1";
+    const STORAGE_VOL_KEY = "pomodoropro_vol_v1";
+
     const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
-    let flames = [true, true, true, true, true, true, false];
+    const DEFAULT_FLAMES = [true, true, true, true, true, true, false];
+
+    function loadFlames() {
+      try {
+        const raw = localStorage.getItem(STORAGE_STREAK_KEY);
+        if (!raw) return [...DEFAULT_FLAMES];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === 7) {
+          return parsed.map(Boolean);
+        }
+      } catch (e) {}
+      return [...DEFAULT_FLAMES];
+    }
+
+    function saveFlames() {
+      try {
+        localStorage.setItem(STORAGE_STREAK_KEY, JSON.stringify(flames));
+      } catch (e) {}
+    }
+
+    function loadVolumeIndex() {
+      try {
+        const raw = localStorage.getItem(STORAGE_VOL_KEY);
+        if (raw !== null) {
+          const num = Number(raw);
+          if (num >= 0 && num < VOLUME_LEVELS.length) return num;
+        }
+      } catch (e) {}
+      return 2;
+    }
+
+    let flames = loadFlames();
 
     let unitMode = "sec";
     let focusSec = 5;
@@ -356,7 +400,7 @@
     let mode = "focus";
     let sec = focusSec;
     let running = false;
-    let volumeIndex = 2;
+    let volumeIndex = loadVolumeIndex();
     let audioCtx = null;
 
     const timeEl = document.getElementById("time");
@@ -376,6 +420,7 @@
     const setBtn = document.getElementById("setBtn");
     const clockTimeEl = document.getElementById("clockTime");
     const weatherSubEl = document.getElementById("weatherSub");
+    const streakCountTextEl = document.getElementById("streakCountText");
     const streakDaysEl = document.getElementById("streakDays");
 
     function updateClock() {
@@ -408,7 +453,31 @@
       }
     }
 
+    function getTodayMondayIndex() {
+      // JSのgetDay()は 0:日, 1:月 ... 6:土 → 0:月 ... 6:日 に変換
+      return (new Date().getDay() + 6) % 7;
+    }
+
+    function getStreakCount() {
+      // 今日から遡って連続している炎の数を計算（途切れていても合計炎数と多い方を表示）
+      const todayIdx = getTodayMondayIndex();
+      let consecutive = 0;
+      for (let i = 0; i < 7; i++) {
+        const idx = (todayIdx - i + 7) % 7;
+        if (flames[idx]) {
+          consecutive++;
+        } else {
+          break;
+        }
+      }
+      if (consecutive > 0) return consecutive;
+      return flames.filter(Boolean).length;
+    }
+
     function renderStreak() {
+      const count = getStreakCount();
+      streakCountTextEl.textContent = `${count}日連続！`;
+
       streakDaysEl.innerHTML = "";
       DAYS.forEach((d, idx) => {
         const col = document.createElement("div");
@@ -420,11 +489,21 @@
         label.textContent = d;
         col.onclick = () => {
           flames[idx] = !flames[idx];
+          saveFlames();
           renderStreak();
         };
         col.append(icon, label);
         streakDaysEl.appendChild(col);
       });
+    }
+
+    function markTodayFlame() {
+      const todayIdx = getTodayMondayIndex();
+      if (!flames[todayIdx]) {
+        flames[todayIdx] = true;
+        saveFlames();
+        renderStreak();
+      }
     }
 
     function initAudio() {
@@ -511,6 +590,9 @@
 
     soundBtn.onclick = () => {
       volumeIndex = (volumeIndex + 1) % VOLUME_LEVELS.length;
+      try {
+        localStorage.setItem(STORAGE_VOL_KEY, String(volumeIndex));
+      } catch (e) {}
       render();
       playSound("preview");
     };
@@ -556,6 +638,7 @@
       } else {
         if (mode === "focus") {
           playSound("focusEnd");
+          markTodayFlame();
           mode = "break";
           sec = breakSec;
         } else {
