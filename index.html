@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Timer (v5)</title>
+  <title>Timer (v6)</title>
   <style>
     html, body {
       margin: 0;
@@ -307,7 +307,7 @@
 
       <!-- ③ Duolingo風 連続記録枠 -->
       <div class="streak-card">
-        <div class="streak-header" id="streakCountText">6日連続！</div>
+        <div class="streak-header" id="streakCountText">0日連続！</div>
         <div class="streak-days" id="streakDays"></div>
       </div>
     </div>
@@ -357,22 +357,23 @@
       { label: "音: 大", gain: 0.32 }
     ];
 
-    const STORAGE_STREAK_KEY = "pomodoropro_streak_v1";
+    const STORAGE_STREAK_KEY = "pomodoropro_streak_v2";
     const STORAGE_VOL_KEY = "pomodoropro_vol_v1";
 
+    // 連続記録の炎をリセット（初期状態はすべてオフ）
     const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
-    const DEFAULT_FLAMES = [true, true, true, true, true, true, false];
+    const RESET_FLAMES = [false, false, false, false, false, false, false];
 
     function loadFlames() {
       try {
         const raw = localStorage.getItem(STORAGE_STREAK_KEY);
-        if (!raw) return [...DEFAULT_FLAMES];
+        if (!raw) return [...RESET_FLAMES];
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length === 7) {
           return parsed.map(Boolean);
         }
       } catch (e) {}
-      return [...DEFAULT_FLAMES];
+      return [...RESET_FLAMES];
     }
 
     function saveFlames() {
@@ -400,6 +401,7 @@
     let mode = "focus";
     let sec = focusSec;
     let running = false;
+    let hasUnsavedInput = false;
     let volumeIndex = loadVolumeIndex();
     let audioCtx = null;
 
@@ -422,6 +424,28 @@
     const weatherSubEl = document.getElementById("weatherSub");
     const streakCountTextEl = document.getElementById("streakCountText");
     const streakDaysEl = document.getElementById("streakDays");
+
+    // フォーム入力変更の検知（未保存のまま離れるときのアラート用）
+    function syncUnsavedState() {
+      const isMin = unitMode === "min";
+      const currentFocusDisplay = isMin ? Math.max(1, Math.round(focusSec / 60)) : focusSec;
+      const currentBreakDisplay = isMin ? Math.max(1, Math.round(breakSec / 60)) : breakSec;
+      hasUnsavedInput =
+        Number(focusInput.value) !== currentFocusDisplay ||
+        Number(breakInput.value) !== currentBreakDisplay;
+    }
+
+    focusInput.addEventListener("input", syncUnsavedState);
+    breakInput.addEventListener("input", syncUnsavedState);
+
+    // ページを離れるときに未保存の入力があれば確認アラートを表示
+    window.addEventListener("beforeunload", (e) => {
+      if (!hasUnsavedInput) return;
+      const message = "入力した内容が保存されないよ！このままページを離れますか？";
+      e.preventDefault();
+      e.returnValue = message;
+      return message;
+    });
 
     function updateClock() {
       const now = new Date();
@@ -454,12 +478,10 @@
     }
 
     function getTodayMondayIndex() {
-      // JSのgetDay()は 0:日, 1:月 ... 6:土 → 0:月 ... 6:日 に変換
       return (new Date().getDay() + 6) % 7;
     }
 
     function getStreakCount() {
-      // 今日から遡って連続している炎の数を計算（途切れていても合計炎数と多い方を表示）
       const todayIdx = getTodayMondayIndex();
       let consecutive = 0;
       for (let i = 0; i < 7; i++) {
@@ -497,13 +519,12 @@
       });
     }
 
-    function markTodayFlame() {
+    // タイマーが1回完了したときに今日の曜日へ炎を追加して保存
+    function addFlameOnCompletion() {
       const todayIdx = getTodayMondayIndex();
-      if (!flames[todayIdx]) {
-        flames[todayIdx] = true;
-        saveFlames();
-        renderStreak();
-      }
+      flames[todayIdx] = true;
+      saveFlames();
+      renderStreak();
     }
 
     function initAudio() {
@@ -555,6 +576,7 @@
       breakUnit.textContent = isMin ? "分" : "秒";
       focusInput.value = isMin ? Math.max(1, Math.round(focusSec / 60)) : focusSec;
       breakInput.value = isMin ? Math.max(1, Math.round(breakSec / 60)) : breakSec;
+      hasUnsavedInput = false;
 
       demoPresetBtn.classList.toggle("active", !isMin);
       normalPresetBtn.classList.toggle("active", isMin);
@@ -638,11 +660,12 @@
       } else {
         if (mode === "focus") {
           playSound("focusEnd");
-          markTodayFlame();
+          addFlameOnCompletion();
           mode = "break";
           sec = breakSec;
         } else {
           playSound("breakEnd");
+          addFlameOnCompletion();
           mode = "focus";
           sec = focusSec;
         }
