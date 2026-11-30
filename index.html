@@ -82,12 +82,12 @@
       box-sizing: border-box;
     }
 
-    /* 上部：左にハンバーガーメニュー、右側に時刻・目標・連続記録を寄せる */
+    /* 上部：左にハンバーガーメニュー、右側に付箋・YouTube・時刻・目標・連続記録を寄せる */
     .hud-top {
       display: flex;
       justify-content: space-between;
       align-items: stretch;
-      gap: 16px;
+      gap: 14px;
     }
 
     /* 左端：ハンバーガーメニュー（三＋メニュー） */
@@ -146,13 +146,165 @@
       user-select: none;
     }
 
-    /* 右側にまとめた情報バー（時計・目標・連続記録）を下の線まで伸ばす */
+    /* 右側にまとめた情報バー（付箋・YouTube・時計・目標・連続記録） */
     .hud-right-group {
       display: flex;
       align-items: stretch;
       justify-content: flex-end;
-      gap: 18px;
+      gap: 14px;
       margin-left: auto;
+      min-width: 0;
+    }
+
+    /* 右下に折り目がついた黄色の付箋 */
+    .sticky-note {
+      position: relative;
+      width: 158px;
+      background: linear-gradient(180deg, #FFF59D 0%, #FFEE58 100%);
+      color: #2B2400;
+      border: 1.5px solid #E0C200;
+      border-radius: 4px 4px 22px 4px;
+      padding: 8px 10px 16px;
+      box-sizing: border-box;
+      box-shadow: 3px 4px 10px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* 右下の折り目（ドッグイヤー） */
+    .sticky-note::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, #D4B400 0%, #FFF8B8 48%, var(--bg-main) 50%, var(--bg-main) 100%);
+      border-top: 1.5px solid #D4B400;
+      border-left: 1.5px solid #D4B400;
+      border-top-left-radius: 4px;
+      box-shadow: -1px -1px 3px rgba(0, 0, 0, 0.12);
+      pointer-events: none;
+    }
+
+    .sticky-note-title {
+      font-size: 11px;
+      font-weight: 900;
+      color: #5C4B00;
+      letter-spacing: 0.03em;
+      user-select: none;
+    }
+
+    .sticky-note-area {
+      flex: 1;
+      width: 100%;
+      min-height: 92px;
+      border: none;
+      background: transparent;
+      color: #2B2400;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+      resize: none;
+      outline: none;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    .sticky-note-area::placeholder {
+      color: rgba(92, 75, 0, 0.58);
+      font-weight: 600;
+    }
+
+    /* 時計の横：YouTube iframe ＋ すぐ下にURLテキストボックス＆適用ボタン */
+    .yt-box {
+      width: 232px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px;
+      border: 2px solid var(--border-subtle);
+      border-radius: 14px;
+      background: var(--surface);
+      box-sizing: border-box;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      flex-shrink: 0;
+    }
+
+    body.skin-aero .yt-box {
+      border-color: #00B0F0;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        0 5px 14px rgba(0, 176, 240, 0.22);
+    }
+
+    .yt-frame-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 104px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0F1318;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .yt-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .yt-input-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .yt-url-input {
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      padding: 0 8px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .yt-url-input:focus {
+      border-color: var(--accent);
+    }
+
+    .yt-apply-btn {
+      height: 28px;
+      padding: 0 10px;
+      border: 1.5px solid var(--accent);
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.12s ease, transform 0.1s ease;
+    }
+
+    .yt-apply-btn:hover {
+      opacity: 0.9;
+    }
+
+    .yt-apply-btn:active {
+      transform: scale(0.96);
     }
 
     /* ① デジタル時計スタイル＋天気枠（下の線まで伸ばす） */
@@ -168,6 +320,7 @@
       background: var(--surface);
       box-sizing: border-box;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      flex-shrink: 0;
     }
 
     body.skin-aero .clock-box {
@@ -231,7 +384,7 @@
     }
 
     .clock-sub {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: bold;
       color: var(--text-main);
       padding-left: 2px;
@@ -241,7 +394,7 @@
     .goal-card {
       position: relative;
       overflow: hidden;
-      width: 256px;
+      width: 236px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -252,6 +405,7 @@
       box-sizing: border-box;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
       transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      flex-shrink: 0;
     }
 
     .goal-card.holiday {
@@ -452,10 +606,11 @@
       border: 3px solid #FF9600;
       border-radius: 16px;
       background: var(--surface);
-      padding: 10px 16px 12px;
+      padding: 10px 14px 12px;
       box-sizing: border-box;
       box-shadow: 0 0 0 3px rgba(255, 150, 0, 0.22);
       user-select: none;
+      flex-shrink: 0;
     }
 
     body.skin-aero .streak-card {
@@ -469,12 +624,12 @@
       display: inline-block;
       width: 100%;
       box-sizing: border-box;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
       color: #fff;
       background: linear-gradient(90deg, #FF7A00, #FFB000);
       border-radius: 999px;
-      padding: 4px 12px;
+      padding: 4px 10px;
       text-align: center;
       margin-bottom: 10px;
       letter-spacing: 0.04em;
@@ -484,7 +639,7 @@
     .streak-days {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      gap: 5px;
       text-align: center;
       font-weight: bold;
     }
@@ -714,4 +869,278 @@
 
     body.skin-aero .round-btn.primary {
       border-color: #0077B6;
-      background: linear-gradient(180deg, #33C7FF 0%, #0095D9
+      background: linear-gradient(180deg, #33C7FF 0%, #0095D9 65%, #0077B6 100%);
+      color: #FFFFFF;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.7),
+        0 5px 14px rgba(0, 149, 217, 0.38);
+    }
+
+    .status-label {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--guide-color);
+    }
+
+    #time {
+      font-size: 84px;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .btns {
+      display: flex;
+      gap: 16px;
+    }
+
+    /* メニュードロワー＆オーバーレイ */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 40;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .menu-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 360px;
+      max-width: 90vw;
+      height: 100%;
+      background: var(--surface);
+      color: var(--text-main);
+      border-right: 2px solid var(--border-subtle);
+      box-shadow: 6px 0 24px rgba(0, 0, 0, 0.18);
+      padding: 20px;
+      box-sizing: border-box;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .menu-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border-subtle);
+    }
+
+    .drawer-title {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .drawer-close {
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-weight: bold;
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .drawer-tab {
+      padding: 7px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .drawer-tab.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .drawer-section {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .drawer-section.active {
+      display: flex;
+    }
+
+    .skin-option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .skin-option.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 149, 217, 0.25);
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .about-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .about-link {
+      color: var(--accent);
+      font-weight: 800;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .about-link:hover {
+      text-decoration: underline;
+    }
+
+    .danger-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #D9383A;
+      background: rgba(217, 56, 58, 0.1);
+      color: #D9383A;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 作動中はフルスクリーン＆タイマーと停止ボタンのみ */
+    body.running .hud-top,
+    body.running .section-divider,
+    body.running .start-guide,
+    body.running .top,
+    body.running .status-label,
+    body.running #resetBtn,
+    body.running .drawer-backdrop,
+    body.running .menu-drawer {
+      display: none;
+    }
+
+    body.running #time {
+      font-size: 132px;
+    }
+  </style>
+</head>
+<body>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <aside id="menuDrawer" class="menu-drawer" aria-label="メニュー">
+    <div class="drawer-head">
+      <div class="drawer-title">メニュー</div>
+      <button type="button" id="drawerCloseBtn" class="drawer-close">閉じる</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button type="button" class="drawer-tab active" data-tab="skin">スキン</button>
+      <button type="button" class="drawer-tab" data-tab="guide">使い方</button>
+      <button type="button" class="drawer-tab" data-tab="extra">操作・保存</button>
+      <button type="button" class="drawer-tab" data-tab="about">このサイトについて</button>
+    </div>
+
+    <!-- スキン -->
+    <div id="panel-skin" class="drawer-section active">
+      <div>画面のテーマスキンを選べます（自動保存）。</div>
+      <button type="button" class="skin-option" data-skin="light">
+        <span>☀️ ライト（標準）</span>
+        <span>選択</span>
+      </button>
+      <button type="button" class="skin-option" data-skin="dark">
+        <span>🌙 ダーク（集中・夜向け）</span>
+        <span>選択</span>
+      </button>
+      <button type="button" class="skin-option" data-skin="aero">
+        <span>💧 Frutiger Aero</span>
+        <span>選択</span>
+      </button>
+    </div>
+
+    <!-- 使い方 -->
+    <div id="panel-guide" class="drawer-section">
+      <ol class="guide-list">
+        <li><b>デモ / 通常切替</b>：5秒・2秒のデモと、25分・5分の通常を切り替えられます。</li>
+        <li><b>開始・停止</b>：開始を押すと全画面表示になり、タイマー完了で今日の炎（🔥）が点灯します。</li>
+        <li><b>目標の編集</b>：文字をクリックして書き換え、<b>Enter</b> で即保存されます。<b>↔️休日</b> で平日・休日を切り替えられます。</li>
+        <li><b>YouTube＆付箋</b>：URLを入れて「適用」で再生、黄色の付箋にメモを残せます。</li>
+      </ol>
+    </div>
+
+    <!-- 追加項目：ショートカット＆データ管理 -->
+    <div id="panel-extra" class="drawer-section">
+      <div><b>キーボードショートカット</b></div>
+      <ul class="guide-list">
+        <li><b>Space</b>：開始 / 停止</li>
+        <li><b>R</b>：リセット</li>
+        <li><b>Esc</b>：メニューを閉じる</li>
+      </ul>
+      <div style="margin-top:6px;"><b>保存データリセット</b></div>
+      <button type="button" id="resetGoalsBtn" class="danger-btn">すべての目標をリセット</button>
+      <button type="button" id="resetStreakBtn" class="danger-btn">連続記録の炎をリセット</button>
+    </div>
+
+    <!-- このサイトについて -->
+    <div id="panel-about" class="drawer-section">
+      <div class="about-card">
+        <div><b>PomodoroPro（Timer v13）</b></div>
+        <div>単一HTMLファイルで動作する集中・休憩タイマーです。時計・天気、平日/休日別の目標、連続記録を1画面にまとめています。</div>
+      </div>
+      <div class="about-card">
+        <div><b>GitHub リポジトリ</b></div>
+        <a class="about-link" href="https://github.com/jiro-roblox2017/pomodoropro" target="_blank" rel="noopener noreferrer">
+          https://github.com/jiro-roblox2017/pomodoropro
+        </a>
+        <a class="about-link" href="https://github.com/jiro-roblox2017/pomodoropro/blob/main/index.html" target="_blank" rel="noopener noreferrer">
+          index.html（ソースコード）
+        </a>
+        <a class="about-link" href="https://jiro-roblox2017.github.io/pomodoropro/" target="_blank" rel="noopener noreferrer">
+          GitHub Pages 公開ページ
+        </a>
+      </div>
+      <div class="about-card">
+        <div><b>
