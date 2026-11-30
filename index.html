@@ -1143,4 +1143,721 @@
         </a>
       </div>
       <div class="about-card">
-        <div><b>
+        <div><b>利用している仕組み</b></div>
+        <div>・天気データ：Open-Meteo API（北区周辺）</div>
+        <div>・効果音：Web Audio API</div>
+        <div>・記録保存：ブラウザの localStorage</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="wrap">
+    <div class="hud-top">
+      <!-- 左端：ハンバーガーメニュー -->
+      <div class="menu-trigger-wrap">
+        <button type="button" id="hamburgerBtn" class="hamburger-btn" aria-label="メニューを開く">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
+        <span class="hamburger-label">メニュー</span>
+      </div>
+
+      <!-- 右側に寄せた情報バー（付箋・YouTube・時計・目標・連続記録） -->
+      <div class="hud-right-group">
+        <!-- 右下に折り目がついた黄色の付箋 -->
+        <div class="sticky-note" aria-label="黄色の付箋">
+          <div class="sticky-note-title">📌 メモ</div>
+          <textarea
+            id="stickyNoteArea"
+            class="sticky-note-area"
+            placeholder="ここにメモ..."
+            maxlength="300"
+          ></textarea>
+        </div>
+
+        <!-- 時計の横：YouTube iframe ＋ すぐ下にURLテキストボックス＆適用ボタン -->
+        <div class="yt-box">
+          <div class="yt-frame-wrap">
+            <iframe
+              id="ytIframe"
+              src="https://www.youtube.com/embed/jfKfPfyJRdk"
+              title="YouTube video player"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <div class="yt-input-row">
+            <input
+              id="ytUrlInput"
+              class="yt-url-input"
+              type="text"
+              placeholder="YouTube URLを入力"
+              value="https://www.youtube.com/watch?v=jfKfPfyJRdk"
+            />
+            <button type="button" id="ytApplyBtn" class="yt-apply-btn">適用</button>
+          </div>
+        </div>
+
+        <!-- ① デジタル時計スタイル＋天気 -->
+        <div class="clock-box">
+          <div class="digital-clock" id="clockTime">
+            <span class="digital-time">12<span class="digital-colon">:</span>34</span>
+            <span class="digital-area">北区</span>
+          </div>
+          <div class="clock-sub" id="weatherSub">北区の天気を取得中...😂</div>
+        </div>
+
+        <!-- ② 目標 -->
+        <div class="goal-card" id="goalCard">
+          <div class="goal-title">
+            <span id="goalHeading">平日の目標</span>
+            <button type="button" id="dayToggleBtn" class="day-toggle-btn">↔️休日</button>
+          </div>
+          <div class="goal-hint">文字をクリックして変更</div>
+          <div class="goal-list" id="goalList"></div>
+        </div>
+
+        <!-- ③ 連続記録 -->
+        <div class="streak-card">
+          <div class="streak-header" id="streakCountText">0日連続！</div>
+          <div class="streak-days" id="streakDays"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+    <div class="start-guide">▼ 早速始める</div>
+
+    <div class="timer-area">
+      <div class="top">
+        <div class="control-box">
+          <div class="mode-switch">
+            <button id="focusTab" class="mode-btn active">集中から始める</button>
+            <button id="breakTab" class="mode-btn">休憩から始める</button>
+            <button id="soundBtn" class="mode-btn active">音: 中</button>
+          </div>
+        </div>
+
+        <div class="preset-switch">
+          <button id="demoPresetBtn" class="preset-btn demo active">デモ：集中5秒 / 休憩2秒</button>
+          <button id="normalPresetBtn" class="preset-btn normal">通常：集中25分 / 休憩5分</button>
+        </div>
+
+        <div class="setting-row">
+          <span>集中</span>
+          <input id="focusInput" type="number" min="1" max="180" value="5" />
+          <span id="focusUnit">秒</span>
+          <span>／ 休憩</span>
+          <input id="breakInput" type="number" min="1" max="180" value="2" />
+          <span id="breakUnit">秒</span>
+          <button id="setBtn" class="round-btn small">セット</button>
+        </div>
+      </div>
+
+      <div id="statusLabel" class="status-label">集中モード</div>
+      <div id="time">00:05</div>
+
+      <div class="btns">
+        <button id="startBtn" class="round-btn primary">開始</button>
+        <button id="stopBtn" class="round-btn primary" style="display:none;">停止</button>
+        <button id="resetBtn" class="round-btn">リセット</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VOLUME_LEVELS = [
+      { label: "音: オフ", gain: 0 },
+      { label: "音: 小", gain: 0.04 },
+      { label: "音: 中", gain: 0.14 },
+      { label: "音: 大", gain: 0.32 }
+    ];
+
+    const STORAGE_STREAK_KEY = "pomodoropro_streak_v2";
+    const STORAGE_VOL_KEY = "pomodoropro_vol_v1";
+    const STORAGE_GOALS_KEY = "pomodoropro_goals_v2";
+    const STORAGE_SKIN_KEY = "pomodoropro_skin_v1";
+    const STORAGE_NOTE_KEY = "pomodoropro_sticky_note_v1";
+    const STORAGE_YT_KEY = "pomodoropro_yt_url_v1";
+
+    const DEFAULT_GOALS_BY_DAY = {
+      weekday: ["数学やる", "英語やる", "漢字やる"],
+      holiday: ["復習する", "読書する", "部屋片付け"]
+    };
+
+    const stickyNoteArea = document.getElementById("stickyNoteArea");
+    const ytIframe = document.getElementById("ytIframe");
+    const ytUrlInput = document.getElementById("ytUrlInput");
+    const ytApplyBtn = document.getElementById("ytApplyBtn");
+
+    function extractYouTubeId(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return null;
+      if (/^[A-Za-z0-9_-]{11}$/.test(text)) return text;
+
+      try {
+        const parsed = new URL(text);
+        if (parsed.hostname.includes("youtu.be")) {
+          const id = parsed.pathname.split("/").filter(Boolean)[0];
+          if (id && /^[A-Za-z0-9_-]{11}$/.test(id)) return id;
+        }
+        const vParam = parsed.searchParams.get("v");
+        if (vParam && /^[A-Za-z0-9_-]{11}$/.test(vParam)) return vParam;
+
+        const parts = parsed.pathname.split("/").filter(Boolean);
+        const embedIdx = parts.findIndex((p) => p === "embed" || p === "shorts" || p === "live");
+        if (embedIdx !== -1 && parts[embedIdx + 1] && /^[A-Za-z0-9_-]{11}$/.test(parts[embedIdx + 1])) {
+          return parts[embedIdx + 1];
+        }
+      } catch (e) {}
+
+      const match = text.match(/(?:v=|\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function applyYouTubeUrl(rawUrl) {
+      const videoId = extractYouTubeId(rawUrl);
+      if (!videoId) return;
+      ytIframe.src = `https://www.youtube.com/embed/${videoId}`;
+      try {
+        localStorage.setItem(STORAGE_YT_KEY, String(rawUrl).trim());
+      } catch (e) {}
+    }
+
+    ytApplyBtn.onclick = () => applyYouTubeUrl(ytUrlInput.value);
+    ytUrlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyYouTubeUrl(ytUrlInput.value);
+      }
+    });
+
+    try {
+      const savedYt = localStorage.getItem(STORAGE_YT_KEY);
+      if (savedYt) {
+        ytUrlInput.value = savedYt;
+        const vid = extractYouTubeId(savedYt);
+        if (vid) ytIframe.src = `https://www.youtube.com/embed/${vid}`;
+      }
+      const savedNote = localStorage.getItem(STORAGE_NOTE_KEY);
+      if (savedNote !== null) stickyNoteArea.value = savedNote;
+    } catch (e) {}
+
+    stickyNoteArea.addEventListener("input", () => {
+      try {
+        localStorage.setItem(STORAGE_NOTE_KEY, stickyNoteArea.value);
+      } catch (e) {}
+    });
+
+    function loadGoalsByDay() {
+      try {
+        const raw = localStorage.getItem(STORAGE_GOALS_KEY);
+        if (!raw) {
+          return {
+            weekday: [...DEFAULT_GOALS_BY_DAY.weekday],
+            holiday: [...DEFAULT_GOALS_BY_DAY.holiday]
+          };
+        }
+        const parsed = JSON.parse(raw);
+        const normalizeThree = (arr, fallback) => {
+          const base = Array.isArray(arr) ? arr : fallback;
+          return [0, 1, 2].map((i) => String(base[i] || fallback[i] || "目標"));
+        };
+        return {
+          weekday: normalizeThree(parsed?.weekday, DEFAULT_GOALS_BY_DAY.weekday),
+          holiday: normalizeThree(parsed?.holiday, DEFAULT_GOALS_BY_DAY.holiday)
+        };
+      } catch (e) {}
+      return {
+        weekday: [...DEFAULT_GOALS_BY_DAY.weekday],
+        holiday: [...DEFAULT_GOALS_BY_DAY.holiday]
+      };
+    }
+
+    function saveGoalsByDay() {
+      try {
+        localStorage.setItem(STORAGE_GOALS_KEY, JSON.stringify(goalsByDay));
+      } catch (e) {}
+    }
+
+    function loadSkin() {
+      try {
+        const s = localStorage.getItem(STORAGE_SKIN_KEY);
+        if (s === "light" || s === "dark" || s === "aero") return s;
+      } catch (e) {}
+      return "light";
+    }
+
+    let currentSkin = loadSkin();
+    let goalsByDay = loadGoalsByDay();
+    let goalDayMode = "weekday";
+    let editingGoalIndex = null;
+
+    const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
+    const RESET_FLAMES = [false, false, false, false, false, false, false];
+
+    function loadFlames() {
+      try {
+        const raw = localStorage.getItem(STORAGE_STREAK_KEY);
+        if (!raw) return [...RESET_FLAMES];
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === 7) {
+          return parsed.map(Boolean);
+        }
+      } catch (e) {}
+      return [...RESET_FLAMES];
+    }
+
+    function saveFlames() {
+      try {
+        localStorage.setItem(STORAGE_STREAK_KEY, JSON.stringify(flames));
+      } catch (e) {}
+    }
+
+    function loadVolumeIndex() {
+      try {
+        const raw = localStorage.getItem(STORAGE_VOL_KEY);
+        if (raw !== null) {
+          const num = Number(raw);
+          if (num >= 0 && num < VOLUME_LEVELS.length) return num;
+        }
+      } catch (e) {}
+      return 2;
+    }
+
+    let flames = loadFlames();
+
+    let unitMode = "sec";
+    let focusSec = 5;
+    let breakSec = 2;
+    let mode = "focus";
+    let sec = focusSec;
+    let running = false;
+    let hasUnsavedInput = false;
+    let volumeIndex = loadVolumeIndex();
+    let audioCtx = null;
+
+    const timeEl = document.getElementById("time");
+    const statusLabel = document.getElementById("statusLabel");
+    const focusInput = document.getElementById("focusInput");
+    const breakInput = document.getElementById("breakInput");
+    const focusUnit = document.getElementById("focusUnit");
+    const breakUnit = document.getElementById("breakUnit");
+    const focusTab = document.getElementById("focusTab");
+    const breakTab = document.getElementById("breakTab");
+    const soundBtn = document.getElementById("soundBtn");
+    const demoPresetBtn = document.getElementById("demoPresetBtn");
+    const normalPresetBtn = document.getElementById("normalPresetBtn");
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const setBtn = document.getElementById("setBtn");
+    const clockTimeEl = document.getElementById("clockTime");
+    const weatherSubEl = document.getElementById("weatherSub");
+    const goalCardEl = document.getElementById("goalCard");
+    const goalHeadingEl = document.getElementById("goalHeading");
+    const dayToggleBtn = document.getElementById("dayToggleBtn");
+    const goalListEl = document.getElementById("goalList");
+    const streakCountTextEl = document.getElementById("streakCountText");
+    const streakDaysEl = document.getElementById("streakDays");
+
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const menuDrawer = document.getElementById("menuDrawer");
+    const drawerCloseBtn = document.getElementById("drawerCloseBtn");
+    const drawerTabs = document.querySelectorAll(".drawer-tab");
+    const skinOptions = document.querySelectorAll(".skin-option");
+    const resetGoalsBtn = document.getElementById("resetGoalsBtn");
+    const resetStreakBtn = document.getElementById("resetStreakBtn");
+
+    function applySkin(skin) {
+      currentSkin = skin;
+      document.body.classList.remove("skin-light", "skin-dark", "skin-aero");
+      document.body.classList.add(`skin-${skin}`);
+      skinOptions.forEach((opt) => {
+        opt.classList.toggle("selected", opt.dataset.skin === skin);
+      });
+      try {
+        localStorage.setItem(STORAGE_SKIN_KEY, skin);
+      } catch (e) {}
+    }
+
+    function setDrawerOpen(open) {
+      menuDrawer.classList.toggle("open", open);
+      drawerBackdrop.classList.toggle("open", open);
+    }
+
+    hamburgerBtn.onclick = () => setDrawerOpen(true);
+    drawerCloseBtn.onclick = () => setDrawerOpen(false);
+    drawerBackdrop.onclick = () => setDrawerOpen(false);
+
+    drawerTabs.forEach((tab) => {
+      tab.onclick = () => {
+        const target = tab.dataset.tab;
+        drawerTabs.forEach((t) => t.classList.toggle("active", t === tab));
+        document.querySelectorAll(".drawer-section").forEach((secPanel) => {
+          secPanel.classList.toggle("active", secPanel.id === `panel-${target}`);
+        });
+      };
+    });
+
+    skinOptions.forEach((opt) => {
+      opt.onclick = () => applySkin(opt.dataset.skin);
+    });
+
+    resetGoalsBtn.onclick = () => {
+      goalsByDay = {
+        weekday: [...DEFAULT_GOALS_BY_DAY.weekday],
+        holiday: [...DEFAULT_GOALS_BY_DAY.holiday]
+      };
+      editingGoalIndex = null;
+      saveGoalsByDay();
+      renderGoals();
+    };
+
+    resetStreakBtn.onclick = () => {
+      flames = [...RESET_FLAMES];
+      saveFlames();
+      renderStreak();
+    };
+
+    // Escでメニュー閉じ + Space/Rショートカット
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        setDrawerOpen(false);
+        return;
+      }
+
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (running) stopBtn.click();
+        else startBtn.click();
+      } else if (e.key === "r" || e.key === "R") {
+        resetBtn.click();
+      }
+    });
+
+    function renderGoals() {
+      const isHoliday = goalDayMode === "holiday";
+      goalCardEl.classList.toggle("holiday", isHoliday);
+      goalHeadingEl.textContent = isHoliday ? "休日の目標" : "平日の目標";
+      dayToggleBtn.textContent = isHoliday ? "↔️平日" : "↔️休日";
+
+      const currentList = goalsByDay[goalDayMode];
+      goalListEl.innerHTML = "";
+
+      currentList.forEach((text, idx) => {
+        if (editingGoalIndex === idx) {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "goal-input";
+          input.value = text;
+          input.maxLength = 30;
+
+          const commit = () => {
+            const fallback = DEFAULT_GOALS_BY_DAY[goalDayMode][idx] || "目標";
+            const trimmed = input.value.trim();
+            goalsByDay[goalDayMode][idx] = trimmed || fallback;
+            editingGoalIndex = null;
+            saveGoalsByDay();
+            renderGoals();
+          };
+
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              commit();
+            } else if (e.key === "Escape") {
+              editingGoalIndex = null;
+              renderGoals();
+            }
+          });
+
+          input.addEventListener("blur", commit);
+          goalListEl.appendChild(input);
+          input.focus();
+          input.select();
+        } else {
+          const item = document.createElement("div");
+          item.className = "goal-item";
+          item.textContent = text;
+          item.title = "文字をクリックして変更（Enterで確定）";
+          item.onclick = () => {
+            editingGoalIndex = idx;
+            renderGoals();
+          };
+          goalListEl.appendChild(item);
+        }
+      });
+    }
+
+    dayToggleBtn.onclick = () => {
+      editingGoalIndex = null;
+      goalDayMode = goalDayMode === "weekday" ? "holiday" : "weekday";
+      renderGoals();
+    };
+
+    function syncUnsavedState() {
+      const isMin = unitMode === "min";
+      const currentFocusDisplay = isMin ? Math.max(1, Math.round(focusSec / 60)) : focusSec;
+      const currentBreakDisplay = isMin ? Math.max(1, Math.round(breakSec / 60)) : breakSec;
+      hasUnsavedInput =
+        Number(focusInput.value) !== currentFocusDisplay ||
+        Number(breakInput.value) !== currentBreakDisplay;
+    }
+
+    focusInput.addEventListener("input", syncUnsavedState);
+    breakInput.addEventListener("input", syncUnsavedState);
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!hasUnsavedInput) return;
+      const message = "入力した内容が保存されないよ！このままページを離れますか？";
+      e.preventDefault();
+      e.returnValue = message;
+      return message;
+    });
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      clockTimeEl.innerHTML = `<span class="digital-time">${hh}<span class="digital-colon">:</span>${mm}</span><span class="digital-area">北区</span>`;
+    }
+
+    async function fetchKitaWeather() {
+      const url =
+        "https://api.open-meteo.com/v1/forecast?latitude=35.7528&longitude=139.7337&current=temperature_2m,weather_code&timezone=Asia%2FTokyo";
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const temp = Math.round(data.current.temperature_2m);
+        const code = data.current.weather_code;
+
+        let weatherText = "不明";
+        let emoji = "😂";
+        if (code === 0 || code === 1) {
+          weatherText = "晴れ";
+          emoji = "🌞";
+        } else if (code === 2 || code === 3) {
+          weatherText = "くもり";
+          emoji = "☁";
+        } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+          weatherText = "雨";
+          emoji = "☔";
+        } else if (code >= 71 && code <= 77) {
+          weatherText = "雪";
+          emoji = "⛄";
+        }
+
+        weatherSubEl.textContent = `北区${weatherText}${temp}度${emoji}`;
+      } catch (e) {
+        weatherSubEl.textContent = "北区の天気取得失敗😂";
+      }
+    }
+
+    function getTodayMondayIndex() {
+      return (new Date().getDay() + 6) % 7;
+    }
+
+    function getStreakCount() {
+      const todayIdx = getTodayMondayIndex();
+      let consecutive = 0;
+      for (let i = 0; i < 7; i++) {
+        const idx = (todayIdx - i + 7) % 7;
+        if (flames[idx]) {
+          consecutive++;
+        } else {
+          break;
+        }
+      }
+      if (consecutive > 0) return consecutive;
+      return flames.filter(Boolean).length;
+    }
+
+    function renderStreak() {
+      const count = getStreakCount();
+      streakCountTextEl.textContent = `${count}日連続！`;
+
+      streakDaysEl.innerHTML = "";
+      DAYS.forEach((d, idx) => {
+        const col = document.createElement("div");
+        col.className = "streak-col";
+        col.setAttribute("aria-disabled", "true");
+        const icon = document.createElement("div");
+        icon.className = "streak-icon";
+        icon.innerHTML = flames[idx] ? "🔥" : '<span class="streak-circle"></span>';
+        const label = document.createElement("div");
+        label.textContent = d;
+        col.append(icon, label);
+        streakDaysEl.appendChild(col);
+      });
+    }
+
+    function addFlameOnCompletion() {
+      const todayIdx = getTodayMondayIndex();
+      flames[todayIdx] = true;
+      saveFlames();
+      renderStreak();
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playSound(type = "preview") {
+      const vol = VOLUME_LEVELS[volumeIndex].gain;
+      if (vol <= 0) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const notes =
+        type === "focusEnd"
+          ? [659.25, 523.25]
+          : type === "breakEnd"
+          ? [523.25, 659.25, 783.99]
+          : [587.33];
+
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(vol, now + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.24);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.25);
+      });
+    }
+
+    function render() {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      timeEl.textContent = `${m}:${s}`;
+      statusLabel.textContent = mode === "focus" ? "集中モード" : "休憩モード";
+
+      const isMin = unitMode === "min";
+      focusUnit.textContent = isMin ? "分" : "秒";
+      breakUnit.textContent = isMin ? "分" : "秒";
+      focusInput.value = isMin ? Math.max(1, Math.round(focusSec / 60)) : focusSec;
+      breakInput.value = isMin ? Math.max(1, Math.round(breakSec / 60)) : breakSec;
+      hasUnsavedInput = false;
+
+      demoPresetBtn.classList.toggle("active", !isMin);
+      normalPresetBtn.classList.toggle("active", isMin);
+
+      const currentVol = VOLUME_LEVELS[volumeIndex];
+      soundBtn.textContent = currentVol.label;
+      soundBtn.classList.toggle("active", volumeIndex > 0);
+
+      document.body.classList.toggle("running", running);
+      focusTab.classList.toggle("active", mode === "focus");
+      breakTab.classList.toggle("active", mode === "break");
+      startBtn.style.display = running ? "none" : "inline-block";
+      stopBtn.style.display = running ? "inline-block" : "none";
+    }
+
+    function applyCycle(newFocusSec, newBreakSec, nextUnitMode = unitMode) {
+      running = false;
+      unitMode = nextUnitMode;
+      focusSec = Math.max(1, Number(newFocusSec) || 1);
+      breakSec = Math.max(1, Number(newBreakSec) || 1);
+      mode = "focus";
+      sec = focusSec;
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      render();
+    }
+
+    function switchMode(newMode) {
+      running = false;
+      mode = newMode;
+      sec = mode === "focus" ? focusSec : breakSec;
+      render();
+    }
+
+    soundBtn.onclick = () => {
+      volumeIndex = (volumeIndex + 1) % VOLUME_LEVELS.length;
+      try {
+        localStorage.setItem(STORAGE_VOL_KEY, String(volumeIndex));
+      } catch (e) {}
+      render();
+      playSound("preview");
+    };
+
+    focusTab.onclick = () => switchMode("focus");
+    breakTab.onclick = () => switchMode("break");
+
+    demoPresetBtn.onclick = () => applyCycle(5, 2, "sec");
+    normalPresetBtn.onclick = () => applyCycle(25 * 60, 5 * 60, "min");
+
+    setBtn.onclick = () => {
+      const multiplier = unitMode === "min" ? 60 : 1;
+      const fVal = Math.max(1, Number(focusInput.value) || 1) * multiplier;
+      const bVal = Math.max(1, Number(breakInput.value) || 1) * multiplier;
+      applyCycle(fVal, bVal, unitMode);
+    };
+
+    startBtn.onclick = () => {
+      initAudio();
+      running = true;
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      render();
+    };
+
+    stopBtn.onclick = () => {
+      running = false;
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      render();
+    };
+
+    resetBtn.onclick = () => {
+      running = false;
+      sec = mode === "focus" ? focusSec : breakSec;
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      render();
+    };
+
+    setInterval(() => {
+      if (!running) return;
+      if (sec > 1) {
+        sec--;
+        render();
+      } else {
+        if (mode === "focus") {
+          playSound("focusEnd");
+          addFlameOnCompletion();
+          mode = "break";
+          sec = breakSec;
+        } else {
+          playSound("breakEnd");
+          addFlameOnCompletion();
+          mode = "focus";
+          sec = focusSec;
+        }
+        render();
+      }
+    }, 1000);
+
+    applySkin(currentSkin);
+    updateClock();
+    setInterval(updateClock, 10000);
+    fetchKitaWeather();
+    setInterval(fetchKitaWeather, 600000);
+    renderGoals();
+    renderStreak();
+    render();
+  </script>
+</body>
+</html>
