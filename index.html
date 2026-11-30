@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/jpeg" href="./imgicon.jpg" />
-  <title>Timer (v19)</title>
+  <title>Timer (v20)</title>
   <style>
     :root {
       --bg-main: #F8F9FA;
@@ -1205,7 +1205,7 @@
     <!-- 使い方 -->
     <div id="panel-guide" class="drawer-section">
       <ol class="guide-list">
-        <li><b>通常モード（25分 / 5分）</b>：初回から使える集中・休憩サイクルです。デモ切替は「操作・保存」タブにあります。</li>
+        <li><b>通常モード（25分 / 5分）</b>：起動時は25分/5分です。確認したいときは「お試しデモモード（5秒/2秒）」ボタンを押してください。</li>
         <li><b>開始・停止</b>：開始を押すと全画面表示になり、タイマー完了で今日の炎（🔥）が点灯します。</li>
         <li><b>目標の編集</b>：項目や ✏️ をクリックして書き換え、<b>Enter</b> で保存します。<b>↔️休日</b> で平日・休日を切り替えられます。</li>
         <li><b>YouTube＆付箋</b>：URLを入れて「適用」で再生、黄色の付箋にメモを残せます。</li>
@@ -1214,12 +1214,6 @@
 
     <!-- 操作・保存 -->
     <div id="panel-extra" class="drawer-section">
-      <div class="drawer-box">
-        <div><b>動作テスト用プリセット</b></div>
-        <button id="demoPresetBtn" class="preset-btn demo">デモ：集中5秒 / 休憩2秒</button>
-        <button id="normalPresetBtn" class="preset-btn normal active">通常：集中25分 / 休憩5分</button>
-      </div>
-
       <div class="drawer-box">
         <div><b>キーボードショートカット</b></div>
         <ul class="guide-list">
@@ -1239,7 +1233,7 @@
     <!-- このサイトについて -->
     <div id="panel-about" class="drawer-section">
       <div class="about-card">
-        <div><b>PomodoroPro（Timer v13）</b></div>
+        <div><b>PomodoroPro（Timer v20）</b></div>
         <div>単一HTMLファイルで動作する集中・休憩タイマーです。時計・天気、平日/休日別の目標、連続記録を1画面にまとめています。</div>
       </div>
       <div class="about-card">
@@ -1318,7 +1312,7 @@
             <span class="desk-clock-badge">DESK CLOCK</span>
           </div>
           <div class="digital-clock">
-            <span class="digital-time">20<span class="digital-colon">:</span>20</span>
+            <span class="digital-time">20<span class="digital-colon">:</span>24</span>
           </div>
         </div>
 
@@ -1356,6 +1350,11 @@
             <button id="breakTab" class="mode-btn">休憩から始める</button>
             <button id="soundBtn" class="mode-btn active">音: 中</button>
           </div>
+        </div>
+
+        <div class="preset-switch">
+          <button id="demoPresetBtn" class="preset-btn demo">お試しデモモード（5秒 / 2秒）</button>
+          <button id="normalPresetBtn" class="preset-btn normal active">通常：集中25分 / 休憩5分</button>
         </div>
 
         <div class="setting-row">
@@ -1568,7 +1567,7 @@
     const resetBtn = document.getElementById("resetBtn");
     const setBtn = document.getElementById("setBtn");
     const clockTimeEl = document.getElementById("clockTime");
-    const weatherSubEl = document.getElementById("weatherSub");
+    const weatherCardEl = document.getElementById("weatherCard");
     const goalCardEl = document.getElementById("goalCard");
     const goalHeadingEl = document.getElementById("goalHeading");
     const dayToggleBtn = document.getElementById("dayToggleBtn");
@@ -1783,7 +1782,7 @@
           emoji = "⛄";
         }
 
-        weatherSubEl.outerHTML = `
+        weatherCardEl.innerHTML = `
           <div id="weatherSub">
             <div class="weather-loc-line">📍北区ー</div>
             <div class="weather-cond-line">${weatherText}</div>
@@ -1791,8 +1790,9 @@
           </div>
         `;
       } catch (e) {
-        weatherSubEl.className = "weather-loading-text";
-        weatherSubEl.textContent = "取得失敗😂";
+        weatherCardEl.innerHTML = `
+          <div class="weather-loading-text" id="weatherSub">取得失敗😂</div>
+        `;
       }
     }
 
@@ -1936,7 +1936,13 @@
     focusTab.onclick = () => switchMode("focus");
     breakTab.onclick = () => switchMode("break");
 
-    demoPresetBtn.onclick = () => applyCycle(5, 2, "sec");
+    demoPresetBtn.onclick = () => {
+      if (unitMode === "sec" && focusSec === 5 && breakSec === 2) {
+        applyCycle(25 * 60, 5 * 60, "min");
+      } else {
+        applyCycle(5, 2, "sec");
+      }
+    };
     normalPresetBtn.onclick = () => applyCycle(25 * 60, 5 * 60, "min");
 
     setBtn.onclick = () => {
