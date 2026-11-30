@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/jpeg" href="./imgicon.jpg" />
-  <title>Timer (v13)</title>
+  <title>Timer (v19)</title>
   <style>
     :root {
       --bg-main: #F8F9FA;
@@ -86,19 +86,18 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      padding: 18px 28px 20px;
+      padding: 18px 24px 20px;
       box-sizing: border-box;
     }
 
-    /* 上部：左にハンバーガーメニュー、右側に付箋・YouTube・時計・天気・目標・連続記録を寄せる */
+    /* 上部：左にハンバーガーメニュー、右側に付箋・YouTube・時計・天気・目標・連続記録 */
     .hud-top {
       display: flex;
       justify-content: space-between;
       align-items: stretch;
-      gap: 14px;
+      gap: 12px;
     }
 
-    /* 左端：ハンバーガーメニュー（三＋メニュー） */
     .menu-trigger-wrap {
       display: flex;
       flex-direction: column;
@@ -154,7 +153,6 @@
       user-select: none;
     }
 
-    /* 右側にまとめた情報バー（付箋・YouTube・時計・天気・目標・連続記録） */
     .hud-right-group {
       display: flex;
       align-items: stretch;
@@ -167,7 +165,7 @@
     /* 右下に折り目がついた黄色の付箋 */
     .sticky-note {
       position: relative;
-      width: 148px;
+      width: 142px;
       background: linear-gradient(180deg, #FFF59D 0%, #FFEE58 100%);
       color: #2B2400;
       border: 1.5px solid #E0C200;
@@ -181,7 +179,6 @@
       flex-shrink: 0;
     }
 
-    /* 右下の折り目（ドッグイヤー） */
     .sticky-note::after {
       content: "";
       position: absolute;
@@ -208,7 +205,7 @@
     .sticky-note-area {
       flex: 1;
       width: 100%;
-      min-height: 92px;
+      min-height: 98px;
       border: none;
       background: transparent;
       color: #2B2400;
@@ -227,14 +224,14 @@
       font-weight: 600;
     }
 
-    /* YouTube iframe ＋ すぐ下にURLテキストボックス＆適用ボタン */
+    /* YouTube iframe（やや大きめ）＋「BGMを設定」＋すぐ下にURLテキストボックス＆適用ボタン */
     .yt-box {
-      width: 214px;
+      width: 268px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 6px;
-      padding: 8px;
+      padding: 8px 10px;
       border: 2px solid var(--border-subtle);
       border-radius: 14px;
       background: var(--surface);
@@ -250,11 +247,20 @@
         0 5px 14px rgba(0, 176, 240, 0.22);
     }
 
+    .yt-header-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+      user-select: none;
+    }
+
     .yt-frame-wrap {
       position: relative;
       width: 100%;
       flex: 1;
-      min-height: 104px;
+      min-height: 122px;
       border-radius: 10px;
       overflow: hidden;
       background: #0F1318;
@@ -333,7 +339,7 @@
         0 3px 9px rgba(0, 149, 217, 0.36);
     }
 
-    /* ① デジタル机上クロック枠（下の線まで伸ばす） */
+    /* ① デジタル机上クロック枠 */
     .desk-clock-card {
       display: flex;
       flex-direction: column;
@@ -362,9 +368,8 @@
     .desk-clock-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       width: 100%;
-      gap: 8px;
     }
 
     .desk-clock-badge {
@@ -373,17 +378,6 @@
       letter-spacing: 0.08em;
       color: #9AA5B4;
       text-transform: uppercase;
-    }
-
-    .digital-area {
-      font-size: 13px;
-      font-weight: 800;
-      color: #7AD3FF;
-      background: rgba(122, 211, 255, 0.12);
-      border: 1px solid rgba(122, 211, 255, 0.35);
-      border-radius: 6px;
-      padding: 2px 7px;
-      line-height: 1.2;
     }
 
     .digital-clock {
@@ -418,16 +412,16 @@
       50%, 100% { opacity: 0.22; }
     }
 
-    /* ② 独立した天気枠（時計の隣に並べて下の線まで伸ばす・文字大きめ） */
+    /* ② 天気枠（📍北区ー / 晴れ / 🌡️27°スタイル） */
     .weather-card {
-      width: 154px;
+      width: 148px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      gap: 6px;
-      padding: 12px 12px;
+      gap: 3px;
+      padding: 10px 10px;
       border: 2.5px solid var(--weather-border);
       border-radius: 16px;
       background: var(--weather-bg);
@@ -443,25 +437,37 @@
         0 6px 16px rgba(0, 176, 240, 0.25);
     }
 
-    .weather-card-label {
+    .weather-loc-line {
       font-size: 13px;
       font-weight: 800;
-      opacity: 0.82;
-      letter-spacing: 0.04em;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
     }
 
-    .weather-main-text {
+    .weather-cond-line {
       font-size: 20px;
       font-weight: 900;
-      line-height: 1.3;
-      word-break: keep-all;
+      line-height: 1.25;
     }
 
-    /* ③ 目標カード枠（ライト・ダークは通常、aeroスキン時のみFrutiger Aero有効） */
+    .weather-temp-line {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-loading-text {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    /* ③ 目標カード枠 */
     .goal-card {
       position: relative;
       overflow: hidden;
-      width: 224px;
+      width: 214px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -601,20 +607,41 @@
     }
 
     .goal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
       border: 1px solid var(--goal-item-border);
       border-radius: 999px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       font-size: 14px;
       font-weight: bold;
-      text-align: center;
       background: var(--goal-item-bg);
       color: var(--text-main);
       cursor: pointer;
       transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
     }
 
+    .goal-item-text {
+      flex: 1;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .goal-edit-icon {
+      font-size: 12px;
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+
     .goal-item:hover {
       border-color: var(--accent);
+    }
+
+    .goal-item:hover .goal-edit-icon {
+      opacity: 1;
     }
 
     .goal-card.holiday .goal-item {
@@ -665,7 +692,7 @@
       outline: none;
     }
 
-    /* ④ Duolingo風 連続記録枠（下の線まで伸ばす） */
+    /* ④ Duolingo風 連続記録枠 */
     .streak-card {
       display: flex;
       flex-direction: column;
@@ -736,7 +763,6 @@
       display: inline-block;
     }
 
-    /* 上部情報バーとタイマーを区切る横線＋すぐ下の「▼ 早速始める」 */
     .section-divider {
       width: 100%;
       height: 2px;
@@ -780,7 +806,6 @@
       gap: 12px;
     }
 
-    /* 集中・休憩・音のグループ枠 */
     .control-box {
       display: flex;
       flex-wrap: wrap;
@@ -825,7 +850,6 @@
       color: var(--accent-text);
     }
 
-    /* デモ / 通常ボタン：ライト・ダーク・Frutiger Aeroに統一対応 */
     .preset-btn.demo,
     .preset-btn.normal {
       border-color: var(--accent);
@@ -1061,6 +1085,16 @@
       display: flex;
     }
 
+    .drawer-box {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .skin-option {
       display: flex;
       justify-content: space-between;
@@ -1171,24 +1205,35 @@
     <!-- 使い方 -->
     <div id="panel-guide" class="drawer-section">
       <ol class="guide-list">
-        <li><b>デモ / 通常切替</b>：5秒・2秒のデモと、25分・5分の通常を切り替えられます。</li>
+        <li><b>通常モード（25分 / 5分）</b>：初回から使える集中・休憩サイクルです。デモ切替は「操作・保存」タブにあります。</li>
         <li><b>開始・停止</b>：開始を押すと全画面表示になり、タイマー完了で今日の炎（🔥）が点灯します。</li>
-        <li><b>目標の編集</b>：文字をクリックして書き換え、<b>Enter</b> で即保存されます。<b>↔️休日</b> で平日・休日を切り替えられます。</li>
+        <li><b>目標の編集</b>：項目や ✏️ をクリックして書き換え、<b>Enter</b> で保存します。<b>↔️休日</b> で平日・休日を切り替えられます。</li>
         <li><b>YouTube＆付箋</b>：URLを入れて「適用」で再生、黄色の付箋にメモを残せます。</li>
       </ol>
     </div>
 
-    <!-- 追加項目：ショートカット＆データ管理 -->
+    <!-- 操作・保存 -->
     <div id="panel-extra" class="drawer-section">
-      <div><b>キーボードショートカット</b></div>
-      <ul class="guide-list">
-        <li><b>Space</b>：開始 / 停止</li>
-        <li><b>R</b>：リセット</li>
-        <li><b>Esc</b>：メニューを閉じる</li>
-      </ul>
-      <div style="margin-top:6px;"><b>保存データリセット</b></div>
-      <button type="button" id="resetGoalsBtn" class="danger-btn">すべての目標をリセット</button>
-      <button type="button" id="resetStreakBtn" class="danger-btn">連続記録の炎をリセット</button>
+      <div class="drawer-box">
+        <div><b>動作テスト用プリセット</b></div>
+        <button id="demoPresetBtn" class="preset-btn demo">デモ：集中5秒 / 休憩2秒</button>
+        <button id="normalPresetBtn" class="preset-btn normal active">通常：集中25分 / 休憩5分</button>
+      </div>
+
+      <div class="drawer-box">
+        <div><b>キーボードショートカット</b></div>
+        <ul class="guide-list">
+          <li><b>Space</b>：開始 / 停止</li>
+          <li><b>R</b>：リセット</li>
+          <li><b>Esc</b>：メニューを閉じる</li>
+        </ul>
+      </div>
+
+      <div class="drawer-box">
+        <div><b>保存データリセット</b></div>
+        <button type="button" id="resetGoalsBtn" class="danger-btn">すべての目標をリセット</button>
+        <button type="button" id="resetStreakBtn" class="danger-btn">連続記録の炎をリセット</button>
+      </div>
     </div>
 
     <!-- このサイトについて -->
@@ -1230,7 +1275,7 @@
         <span class="hamburger-label">メニュー</span>
       </div>
 
-      <!-- 右側に寄せた情報バー（付箋・YouTube・時計・天気・目標・連続記録） -->
+      <!-- 右側に寄せた情報バー -->
       <div class="hud-right-group">
         <!-- 右下に折り目がついた黄色の付箋 -->
         <div class="sticky-note" aria-label="黄色の付箋">
@@ -1243,12 +1288,13 @@
           ></textarea>
         </div>
 
-        <!-- YouTube iframe ＋ すぐ下にURLテキストボックス＆適用ボタン -->
+        <!-- YouTube iframe（やや大きめ）＋「BGMを設定」＋すぐ下にURLテキストボックス＆適用ボタン -->
         <div class="yt-box">
+          <div class="yt-header-label">BGMを設定</div>
           <div class="yt-frame-wrap">
             <iframe
               id="ytIframe"
-              src="https://www.youtube.com/embed/jfKfPfyJRdk"
+              src="https://www.youtube.com/embed/7NOSDKb0HlU"
               title="YouTube video player"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowfullscreen
@@ -1260,7 +1306,7 @@
               class="yt-url-input"
               type="text"
               placeholder="YouTube URLを入力"
-              value="https://www.youtube.com/watch?v=jfKfPfyJRdk"
+              value="https://www.youtube.com/watch?v=7NOSDKb0HlU"
             />
             <button type="button" id="ytApplyBtn" class="yt-apply-btn">適用</button>
           </div>
@@ -1270,17 +1316,15 @@
         <div class="desk-clock-card" id="clockTime">
           <div class="desk-clock-top">
             <span class="desk-clock-badge">DESK CLOCK</span>
-            <span class="digital-area">北区</span>
           </div>
           <div class="digital-clock">
-            <span class="digital-time">19<span class="digital-colon">:</span>25</span>
+            <span class="digital-time">20<span class="digital-colon">:</span>20</span>
           </div>
         </div>
 
-        <!-- ② 独立した天気枠（時計の隣に並べて文字大きめ） -->
+        <!-- ② 天気枠（📍北区ー / 晴れ / 🌡️27°スタイル） -->
         <div class="weather-card" id="weatherCard">
-          <div class="weather-card-label">今日の天気</div>
-          <div class="weather-main-text" id="weatherSub">北区取得中😂</div>
+          <div class="weather-loading-text" id="weatherSub">天気を取得中...😂</div>
         </div>
 
         <!-- ③ 目標 -->
@@ -1314,24 +1358,19 @@
           </div>
         </div>
 
-        <div class="preset-switch">
-          <button id="demoPresetBtn" class="preset-btn demo active">デモ：集中5秒 / 休憩2秒</button>
-          <button id="normalPresetBtn" class="preset-btn normal">通常：集中25分 / 休憩5分</button>
-        </div>
-
         <div class="setting-row">
           <span>集中</span>
-          <input id="focusInput" type="number" min="1" max="180" value="5" />
-          <span id="focusUnit">秒</span>
+          <input id="focusInput" type="number" min="1" max="180" value="25" />
+          <span id="focusUnit">分</span>
           <span>／ 休憩</span>
-          <input id="breakInput" type="number" min="1" max="180" value="2" />
-          <span id="breakUnit">秒</span>
+          <input id="breakInput" type="number" min="1" max="180" value="5" />
+          <span id="breakUnit">分</span>
           <button id="setBtn" class="round-btn small">セット</button>
         </div>
       </div>
 
       <div id="statusLabel" class="status-label">集中モード</div>
-      <div id="time">00:05</div>
+      <div id="time">25:00</div>
 
       <div class="btns">
         <button id="startBtn" class="round-btn primary">開始</button>
@@ -1503,9 +1542,9 @@
 
     let flames = loadFlames();
 
-    let unitMode = "sec";
-    let focusSec = 5;
-    let breakSec = 2;
+    let unitMode = "min";
+    let focusSec = 25 * 60;
+    let breakSec = 5 * 60;
     let mode = "focus";
     let sec = focusSec;
     let running = false;
@@ -1659,8 +1698,17 @@
         } else {
           const item = document.createElement("div");
           item.className = "goal-item";
-          item.textContent = text;
-          item.title = "文字をクリックして変更（Enterで確定）";
+          item.title = "クリックして編集（Enterで確定）";
+
+          const spanText = document.createElement("span");
+          spanText.className = "goal-item-text";
+          spanText.textContent = text;
+
+          const editIcon = document.createElement("span");
+          editIcon.className = "goal-edit-icon";
+          editIcon.textContent = "✏️";
+
+          item.append(spanText, editIcon);
           item.onclick = () => {
             editingGoalIndex = idx;
             renderGoals();
@@ -1703,7 +1751,6 @@
       clockTimeEl.innerHTML = `
         <div class="desk-clock-top">
           <span class="desk-clock-badge">DESK CLOCK</span>
-          <span class="digital-area">北区</span>
         </div>
         <div class="digital-clock">
           <span class="digital-time">${hh}<span class="digital-colon">:</span>${mm}</span>
@@ -1736,9 +1783,16 @@
           emoji = "⛄";
         }
 
-        weatherSubEl.textContent = `北区${weatherText}${temp}度${emoji}`;
+        weatherSubEl.outerHTML = `
+          <div id="weatherSub">
+            <div class="weather-loc-line">📍北区ー</div>
+            <div class="weather-cond-line">${weatherText}</div>
+            <div class="weather-temp-line">🌡️${temp}° ${emoji}</div>
+          </div>
+        `;
       } catch (e) {
-        weatherSubEl.textContent = "北区取得失敗😂";
+        weatherSubEl.className = "weather-loading-text";
+        weatherSubEl.textContent = "取得失敗😂";
       }
     }
 
