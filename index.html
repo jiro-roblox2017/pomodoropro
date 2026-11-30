@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/jpeg" href="./imgicon.jpg" />
-  <title>Timer (v10)</title>
+  <title>Timer (v12)</title>
   <style>
     html, body {
       margin: 0;
@@ -96,47 +96,143 @@
       padding-left: 2px;
     }
 
-    /* ② 中央：目標カード枠 */
+    /* ② 中央：目標カード枠（平日＝#00B0F0 Frutiger Aero / 休日＝#7ED321 Frutiger Aero） */
     .goal-card {
-      width: 240px;
-      border: 2px solid #212529;
-      border-radius: 10px;
-      background: #fff;
-      padding: 10px 12px;
+      position: relative;
+      overflow: hidden;
+      width: 248px;
+      border: 2.5px solid #00B0F0;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 22% 8%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.28) 42%, transparent 68%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(224, 247, 255, 0.72) 55%, rgba(178, 235, 255, 0.82) 100%);
+      padding: 10px 12px 12px;
       box-sizing: border-box;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 8px rgba(0, 176, 240, 0.22),
+        0 6px 16px rgba(0, 176, 240, 0.28);
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .goal-card::before {
+      content: "";
+      position: absolute;
+      top: -28%;
+      left: -15%;
+      width: 130%;
+      height: 62%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .goal-card.holiday {
+      border-color: #5FA815;
+      background:
+        radial-gradient(circle at 22% 8%, rgba(255, 255, 255, 0.88) 0%, rgba(228, 255, 180, 0.35) 42%, transparent 70%),
+        linear-gradient(180deg, #A9EB56 0%, #7ED321 56%, #68BC12 100%);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -4px 10px rgba(48, 102, 0, 0.25),
+        0 6px 18px rgba(126, 211, 33, 0.38);
+    }
+
+    .goal-card.holiday::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.05) 100%);
     }
 
     .goal-title {
+      position: relative;
+      z-index: 1;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 800;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 8px;
+      color: #163244;
+    }
+
+    .goal-card.holiday .goal-title {
+      color: #152B04;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .day-toggle-btn {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.5px solid #0095D9;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E3F6FF 100%);
+      color: #0077B6;
+      cursor: pointer;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 2px 5px rgba(0, 149, 217, 0.22);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .day-toggle-btn:hover {
+      background: linear-gradient(180deg, #FFFFFF 0%, #CBEFFF 100%);
+    }
+
+    .day-toggle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .goal-card.holiday .day-toggle-btn {
+      border-color: #3E7A06;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E7FCD2 100%);
+      color: #2D5E00;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 2px 6px rgba(45, 94, 0, 0.25);
     }
 
     .goal-list {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
     .goal-item {
-      border: 1px solid #212529;
+      border: 1.5px solid rgba(0, 150, 217, 0.65);
       border-radius: 999px;
       padding: 5px 10px;
       font-size: 14px;
       font-weight: bold;
       text-align: center;
-      background: #F8F9FA;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(235, 249, 255, 0.85) 100%);
+      color: #1D2939;
       cursor: pointer;
-      transition: background 0.12s ease, border-color 0.12s ease;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 2px 4px rgba(0, 149, 217, 0.14);
+      transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
     }
 
     .goal-item:hover {
-      background: #E9ECEF;
+      background: linear-gradient(180deg, #FFFFFF 0%, #D6F3FF 100%);
       border-color: #0095D9;
+    }
+
+    .goal-card.holiday .goal-item {
+      border-color: rgba(56, 110, 4, 0.72);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(232, 252, 206, 0.88) 100%);
+      color: #1A2E05;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 2px 5px rgba(42, 86, 0, 0.2);
+    }
+
+    .goal-card.holiday .goal-item:hover {
+      background: linear-gradient(180deg, #FFFFFF 0%, #D3F8B0 100%);
+      border-color: #2E6300;
     }
 
     .goal-input {
@@ -403,9 +499,10 @@
       </div>
 
       <!-- ② 目標枠 -->
-      <div class="goal-card">
+      <div class="goal-card" id="goalCard">
         <div class="goal-title">
-          <span>平日の目標</span>
+          <span id="goalHeading">平日の目標</span>
+          <button type="button" id="dayToggleBtn" class="day-toggle-btn">↔️休日</button>
         </div>
         <div class="goal-list" id="goalList"></div>
       </div>
@@ -475,29 +572,46 @@
 
     const STORAGE_STREAK_KEY = "pomodoropro_streak_v2";
     const STORAGE_VOL_KEY = "pomodoropro_vol_v1";
-    const STORAGE_GOALS_KEY = "pomodoropro_goals_v1";
+    const STORAGE_GOALS_KEY = "pomodoropro_goals_v2";
 
-    const DEFAULT_GOALS = ["数学やる", "英語やる", "漢字やる"];
+    const DEFAULT_GOALS_BY_DAY = {
+      weekday: ["数学やる", "英語やる", "漢字やる"],
+      holiday: ["復習する", "読書する", "部屋片付け"]
+    };
 
-    function loadGoals() {
+    function loadGoalsByDay() {
       try {
         const raw = localStorage.getItem(STORAGE_GOALS_KEY);
-        if (!raw) return [...DEFAULT_GOALS];
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((g, i) => String(g || DEFAULT_GOALS[i] || "目標"));
+        if (!raw) {
+          return {
+            weekday: [...DEFAULT_GOALS_BY_DAY.weekday],
+            holiday: [...DEFAULT_GOALS_BY_DAY.holiday]
+          };
         }
+        const parsed = JSON.parse(raw);
+        const normalizeThree = (arr, fallback) => {
+          const base = Array.isArray(arr) ? arr : fallback;
+          return [0, 1, 2].map((i) => String(base[i] || fallback[i] || "目標"));
+        };
+        return {
+          weekday: normalizeThree(parsed?.weekday, DEFAULT_GOALS_BY_DAY.weekday),
+          holiday: normalizeThree(parsed?.holiday, DEFAULT_GOALS_BY_DAY.holiday)
+        };
       } catch (e) {}
-      return [...DEFAULT_GOALS];
+      return {
+        weekday: [...DEFAULT_GOALS_BY_DAY.weekday],
+        holiday: [...DEFAULT_GOALS_BY_DAY.holiday]
+      };
     }
 
-    function saveGoals() {
+    function saveGoalsByDay() {
       try {
-        localStorage.setItem(STORAGE_GOALS_KEY, JSON.stringify(goals));
+        localStorage.setItem(STORAGE_GOALS_KEY, JSON.stringify(goalsByDay));
       } catch (e) {}
     }
 
-    let goals = loadGoals();
+    let goalsByDay = loadGoalsByDay();
+    let goalDayMode = "weekday"; // "weekday" | "holiday"
     let editingGoalIndex = null;
 
     const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
@@ -561,13 +675,23 @@
     const setBtn = document.getElementById("setBtn");
     const clockTimeEl = document.getElementById("clockTime");
     const weatherSubEl = document.getElementById("weatherSub");
+    const goalCardEl = document.getElementById("goalCard");
+    const goalHeadingEl = document.getElementById("goalHeading");
+    const dayToggleBtn = document.getElementById("dayToggleBtn");
     const goalListEl = document.getElementById("goalList");
     const streakCountTextEl = document.getElementById("streakCountText");
     const streakDaysEl = document.getElementById("streakDays");
 
     function renderGoals() {
+      const isHoliday = goalDayMode === "holiday";
+      goalCardEl.classList.toggle("holiday", isHoliday);
+      goalHeadingEl.textContent = isHoliday ? "休日の目標" : "平日の目標";
+      dayToggleBtn.textContent = isHoliday ? "↔️平日" : "↔️休日";
+
+      const currentList = goalsByDay[goalDayMode];
       goalListEl.innerHTML = "";
-      goals.forEach((text, idx) => {
+
+      currentList.forEach((text, idx) => {
         if (editingGoalIndex === idx) {
           const input = document.createElement("input");
           input.type = "text";
@@ -576,10 +700,11 @@
           input.maxLength = 30;
 
           const commit = () => {
+            const fallback = DEFAULT_GOALS_BY_DAY[goalDayMode][idx] || "目標";
             const trimmed = input.value.trim();
-            goals[idx] = trimmed || DEFAULT_GOALS[idx] || "目標";
+            goalsByDay[goalDayMode][idx] = trimmed || fallback;
             editingGoalIndex = null;
-            saveGoals();
+            saveGoalsByDay();
             renderGoals();
           };
 
@@ -610,6 +735,12 @@
         }
       });
     }
+
+    dayToggleBtn.onclick = () => {
+      editingGoalIndex = null;
+      goalDayMode = goalDayMode === "weekday" ? "holiday" : "weekday";
+      renderGoals();
+    };
 
     function syncUnsavedState() {
       const isMin = unitMode === "min";
