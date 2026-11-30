@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Timer (v6)</title>
+  <title>Timer (v7)</title>
   <style>
     html, body {
       margin: 0;
@@ -91,15 +91,23 @@
       background: #fff;
       padding: 10px 16px 12px;
       box-shadow: 0 0 0 3px rgba(255, 150, 0, 0.22);
+      user-select: none;
     }
 
     .streak-header {
-      font-size: 16px;
-      font-weight: bold;
-      color: #FF9600;
+      display: inline-block;
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 17px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(90deg, #FF7A00, #FFB000);
+      border-radius: 999px;
+      padding: 4px 12px;
       text-align: center;
-      margin-bottom: 8px;
-      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 2px 10px rgba(255, 150, 0, 0.45);
     }
 
     .streak-days {
@@ -115,7 +123,8 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
-      cursor: pointer;
+      cursor: default;
+      pointer-events: none;
     }
 
     .streak-icon {
@@ -350,6 +359,14 @@
   </div>
 
   <script>
+    // F5キーによるリロードを阻止
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "F5" || e.code === "F5") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, { capture: true });
+
     const VOLUME_LEVELS = [
       { label: "音: オフ", gain: 0 },
       { label: "音: 小", gain: 0.04 },
@@ -360,7 +377,6 @@
     const STORAGE_STREAK_KEY = "pomodoropro_streak_v2";
     const STORAGE_VOL_KEY = "pomodoropro_vol_v1";
 
-    // 連続記録の炎をリセット（初期状態はすべてオフ）
     const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
     const RESET_FLAMES = [false, false, false, false, false, false, false];
 
@@ -425,7 +441,6 @@
     const streakCountTextEl = document.getElementById("streakCountText");
     const streakDaysEl = document.getElementById("streakDays");
 
-    // フォーム入力変更の検知（未保存のまま離れるときのアラート用）
     function syncUnsavedState() {
       const isMin = unitMode === "min";
       const currentFocusDisplay = isMin ? Math.max(1, Math.round(focusSec / 60)) : focusSec;
@@ -438,7 +453,6 @@
     focusInput.addEventListener("input", syncUnsavedState);
     breakInput.addEventListener("input", syncUnsavedState);
 
-    // ページを離れるときに未保存の入力があれば確認アラートを表示
     window.addEventListener("beforeunload", (e) => {
       if (!hasUnsavedInput) return;
       const message = "入力した内容が保存されないよ！このままページを離れますか？";
@@ -504,22 +518,17 @@
       DAYS.forEach((d, idx) => {
         const col = document.createElement("div");
         col.className = "streak-col";
+        col.setAttribute("aria-disabled", "true");
         const icon = document.createElement("div");
         icon.className = "streak-icon";
         icon.innerHTML = flames[idx] ? "🔥" : '<span class="streak-circle"></span>';
         const label = document.createElement("div");
         label.textContent = d;
-        col.onclick = () => {
-          flames[idx] = !flames[idx];
-          saveFlames();
-          renderStreak();
-        };
         col.append(icon, label);
         streakDaysEl.appendChild(col);
       });
     }
 
-    // タイマーが1回完了したときに今日の曜日へ炎を追加して保存
     function addFlameOnCompletion() {
       const todayIdx = getTodayMondayIndex();
       flames[todayIdx] = true;
