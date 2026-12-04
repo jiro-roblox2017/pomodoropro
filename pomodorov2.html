@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/jpeg" href="./imgicon.jpg" />
-  <title>Timer (v20) - v2</title>
+  <title>PomodoroPro v2</title>
   <style>
     :root {
       --bg-main: #F8F9FA;
@@ -29,6 +29,7 @@
       --weather-border: #8ECAE6;
     }
 
+    /* 🌙 ダーク */
     body.skin-dark {
       --bg-main: #12151A;
       --text-main: #F1F3F5;
@@ -52,6 +53,7 @@
       --weather-border: #3B4A61;
     }
 
+    /* 💧 Frutiger Aero */
     body.skin-aero {
       --bg-main: radial-gradient(circle at 18% 12%, #FFFFFF 0%, #D4F1FF 42%, #E5F8DC 100%);
       --text-main: #102A3C;
@@ -67,6 +69,305 @@
         radial-gradient(circle at 25% 12%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.25) 45%, transparent 72%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(214, 244, 255, 0.82) 100%);
       --weather-border: #00B0F0;
+    }
+
+    /* 🍵 抹茶（和モダン・目休め） */
+    body.skin-matcha {
+      --bg-main: linear-gradient(180deg, #F3F6EC 0%, #E5EDD8 100%);
+      --text-main: #1F331A;
+      --surface: #FAFDF6;
+      --surface-subtle: #E9F1DF;
+      --border-subtle: #7A9A65;
+      --divider-color: #3E6B2C;
+      --accent: #3E6B2C;
+      --accent-soft: #DCEAC9;
+      --accent-text: #FAFDF6;
+      --guide-color: #2E5420;
+      --goal-border: #3E6B2C;
+      --goal-bg: #FAFDF6;
+      --goal-item-bg: #EEF5E4;
+      --goal-item-border: #5C8547;
+      --goal-holiday-border: #8C4A27;
+      --goal-holiday-bg: #D98A4E;
+      --goal-holiday-item-bg: #FFF9F2;
+      --goal-holiday-item-border: #7A3B1E;
+      --weather-bg: linear-gradient(180deg, #FAFDF6 0%, #E2EED5 100%);
+      --weather-border: #6E9458;
+    }
+
+    body.skin-matcha .streak-card {
+      border-color: #4D7C36;
+      box-shadow: 0 0 0 3px rgba(77, 124, 54, 0.2);
+    }
+
+    body.skin-matcha .streak-header {
+      background: linear-gradient(90deg, #3E6B2C, #6A994E);
+      box-shadow: 0 2px 10px rgba(62, 107, 44, 0.35);
+    }
+
+    body.skin-matcha .sticky-note {
+      background: linear-gradient(180deg, #F6F1D1 0%, #EAE0AE 100%);
+      border-color: #B5A45A;
+      color: #2E2912;
+    }
+
+    /* 🌆 サイバーパンク風（ネオンシアン × ネオンマゼンタ + 走査線） */
+    body.skin-cyberpunk {
+      --bg-main: radial-gradient(circle at 20% 15%, #1E0B36 0%, #0B081A 52%, #05040D 100%);
+      --text-main: #E0F7FF;
+      --surface: rgba(16, 12, 36, 0.92);
+      --surface-subtle: #1D1542;
+      --border-subtle: #00F0FF;
+      --divider-color: #FF2A85;
+      --accent: #FF2A85;
+      --accent-soft: #2D1033;
+      --accent-text: #FFFFFF;
+      --guide-color: #00F0FF;
+      --goal-border: #00F0FF;
+      --goal-bg: #110D29;
+      --goal-item-bg: #1B143D;
+      --goal-item-border: #00F0FF;
+      --goal-holiday-border: #FF2A85;
+      --goal-holiday-bg: #360E2B;
+      --goal-holiday-item-bg: #1C0818;
+      --goal-holiday-item-border: #FF2A85;
+      --weather-bg: linear-gradient(180deg, #19123B 0%, #0D0921 100%);
+      --weather-border: #00F0FF;
+      font-family: "Consolas", "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+    }
+
+    body.skin-cyberpunk::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 240, 255, 0.035) 0px,
+        rgba(0, 240, 255, 0.035) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    body.skin-cyberpunk #time {
+      color: #00F0FF;
+      text-shadow:
+        0 0 12px rgba(0, 240, 255, 0.8),
+        0 0 26px rgba(255, 42, 133, 0.55);
+    }
+
+    body.skin-cyberpunk .status-label,
+    body.skin-cyberpunk .start-guide {
+      color: #00F0FF;
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.65);
+    }
+
+    body.skin-cyberpunk .yt-box,
+    body.skin-cyberpunk .weather-card,
+    body.skin-cyberpunk .goal-card,
+    body.skin-cyberpunk .advanced-details,
+    body.skin-cyberpunk .hamburger-btn,
+    body.skin-cyberpunk .round-btn {
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.22);
+    }
+
+    body.skin-cyberpunk .round-btn.primary,
+    body.skin-cyberpunk .yt-apply-btn {
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.55);
+    }
+
+    body.skin-cyberpunk .goal-card.holiday .goal-title,
+    body.skin-cyberpunk .goal-card.holiday .goal-hint,
+    body.skin-cyberpunk .goal-card.holiday .goal-item {
+      color: #FF85B8;
+    }
+
+    body.skin-cyberpunk .streak-card {
+      border-color: #FF2A85;
+      box-shadow: 0 0 16px rgba(255, 42, 133, 0.35);
+    }
+
+    body.skin-cyberpunk .streak-header {
+      background: linear-gradient(90deg, #FF2A85, #00F0FF);
+      color: #090617;
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.5);
+    }
+
+    body.skin-cyberpunk .digital-time {
+      color: #00F0FF;
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.85);
+    }
+
+    body.skin-cyberpunk .sticky-note {
+      background: linear-gradient(180deg, #2B1238 0%, #1A0B24 100%);
+      border-color: #FF2A85;
+      color: #FFD6E8;
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.28);
+    }
+
+    body.skin-cyberpunk .sticky-note-title,
+    body.skin-cyberpunk .sticky-note-area,
+    body.skin-cyberpunk .sticky-note-area::placeholder {
+      color: #FF85B8;
+    }
+
+    /* 🔥 クリムゾン・ブラック（漆黒 × 深紅ゲーミング配色） */
+    body.skin-crimson {
+      --bg-main: radial-gradient(circle at 50% 0%, #1F070C 0%, #09090B 58%, #050507 100%);
+      --text-main: #F8FAFC;
+      --surface: #111115;
+      --surface-subtle: #1B1B22;
+      --border-subtle: #DC2626;
+      --divider-color: #EF4444;
+      --accent: #E11D48;
+      --accent-soft: #2E0B14;
+      --accent-text: #FFFFFF;
+      --guide-color: #FF3B5C;
+      --goal-border: #B91C1C;
+      --goal-bg: #111115;
+      --goal-item-bg: #1C191F;
+      --goal-item-border: #EF4444;
+      --goal-holiday-border: #FF4D6D;
+      --goal-holiday-bg: #3B0A16;
+      --goal-holiday-item-bg: #1A060B;
+      --goal-holiday-item-border: #FF4D6D;
+      --weather-bg: linear-gradient(180deg, #1A0D11 0%, #0D0D11 100%);
+      --weather-border: #DC2626;
+    }
+
+    body.skin-crimson #time {
+      color: #FF2A4B;
+      text-shadow: 0 0 18px rgba(225, 29, 72, 0.45);
+    }
+
+    body.skin-crimson .yt-box,
+    body.skin-crimson .weather-card,
+    body.skin-crimson .goal-card,
+    body.skin-crimson .advanced-details,
+    body.skin-crimson .hamburger-btn {
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.16);
+    }
+
+    body.skin-crimson .goal-card.holiday .goal-title,
+    body.skin-crimson .goal-card.holiday .goal-hint,
+    body.skin-crimson .goal-card.holiday .goal-item {
+      color: #FECDD3;
+    }
+
+    body.skin-crimson .streak-card {
+      border-color: #E11D48;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.24);
+    }
+
+    body.skin-crimson .streak-header {
+      background: linear-gradient(90deg, #991B1B, #E11D48);
+      color: #FFFFFF;
+      box-shadow: 0 2px 12px rgba(225, 29, 72, 0.45);
+    }
+
+    body.skin-crimson .desk-clock-card {
+      border-color: #DC2626;
+    }
+
+    body.skin-crimson .digital-time {
+      color: #FF2A4B;
+      text-shadow: 0 0 12px rgba(255, 42, 75, 0.7);
+    }
+
+    body.skin-crimson .sticky-note {
+      background: linear-gradient(180deg, #261015 0%, #17090C 100%);
+      border-color: #E11D48;
+      color: #FFE4E6;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.22);
+    }
+
+    body.skin-crimson .sticky-note-title,
+    body.skin-crimson .sticky-note-area,
+    body.skin-crimson .sticky-note-area::placeholder {
+      color: #FDA4AF;
+    }
+
+    /* 👾 8bit レトロスキン（ドット絵風カクカク枠＆ファミコン配色） */
+    body.skin-8bit {
+      --bg-main: #202848;
+      --text-main: #FFFFFF;
+      --surface: #101428;
+      --surface-subtle: #2E3A66;
+      --border-subtle: #FFFFFF;
+      --divider-color: #FFCC00;
+      --accent: #E62E2D;
+      --accent-soft: #3B1822;
+      --accent-text: #FFFFFF;
+      --guide-color: #FFCC00;
+      --goal-border: #FFFFFF;
+      --goal-bg: #101428;
+      --goal-item-bg: #2E3A66;
+      --goal-item-border: #FFFFFF;
+      --goal-holiday-border: #FFFFFF;
+      --goal-holiday-bg: #1F7A3A;
+      --goal-holiday-item-bg: #101428;
+      --goal-holiday-item-border: #FFCC00;
+      --weather-bg: #184E9E;
+      --weather-border: #FFFFFF;
+      font-family: "MS Gothic", "Hiragino Kaku Gothic ProN", monospace;
+    }
+
+    body.skin-8bit .hamburger-btn,
+    body.skin-8bit .sticky-note,
+    body.skin-8bit .yt-box,
+    body.skin-8bit .yt-frame-wrap,
+    body.skin-8bit .yt-url-input,
+    body.skin-8bit .yt-apply-btn,
+    body.skin-8bit .desk-clock-card,
+    body.skin-8bit .digital-clock,
+    body.skin-8bit .weather-card,
+    body.skin-8bit .goal-card,
+    body.skin-8bit .goal-item,
+    body.skin-8bit .goal-input,
+    body.skin-8bit .day-toggle-btn,
+    body.skin-8bit .streak-card,
+    body.skin-8bit .streak-header,
+    body.skin-8bit .advanced-details,
+    body.skin-8bit .mode-btn,
+    body.skin-8bit .preset-btn,
+    body.skin-8bit input[type="number"],
+    body.skin-8bit .round-btn,
+    body.skin-8bit .drawer-close,
+    body.skin-8bit .drawer-tab,
+    body.skin-8bit .drawer-box,
+    body.skin-8bit .skin-option,
+    body.skin-8bit .about-card,
+    body.skin-8bit .danger-btn {
+      border-radius: 0 !important;
+      border-width: 3px !important;
+      box-shadow: 4px 4px 0 #070913 !important;
+    }
+
+    body.skin-8bit .streak-circle {
+      border-radius: 0 !important;
+      border-width: 3px !important;
+    }
+
+    body.skin-8bit .goal-card.holiday .goal-title,
+    body.skin-8bit .goal-card.holiday .goal-hint,
+    body.skin-8bit .goal-card.holiday .goal-item {
+      color: #FFFFFF;
+    }
+
+    body.skin-8bit #time {
+      color: #FFCC00;
+      text-shadow: 4px 4px 0 #070913;
+    }
+
+    body.skin-8bit .streak-card {
+      border-color: #FFCC00 !important;
+    }
+
+    body.skin-8bit .streak-header {
+      background: #E62E2D;
+      color: #FFCC00;
     }
 
     html, body {
@@ -194,6 +495,12 @@
       border-top-left-radius: 4px;
       box-shadow: -1px -1px 3px rgba(0, 0, 0, 0.12);
       pointer-events: none;
+    }
+
+    body.skin-cyberpunk .sticky-note::after,
+    body.skin-crimson .sticky-note::after,
+    body.skin-8bit .sticky-note::after {
+      display: none;
     }
 
     .sticky-note-title {
@@ -1215,7 +1522,7 @@
       <button type="button" class="drawer-tab" data-tab="about">このサイトについて</button>
     </div>
 
-    <!-- スキン -->
+    <!-- スキン（7種類） -->
     <div id="panel-skin" class="drawer-section active">
       <div>画面のテーマスキンを選べます（自動保存）。</div>
       <button type="button" class="skin-option" data-skin="light">
@@ -1230,6 +1537,22 @@
         <span>💧 Frutiger Aero</span>
         <span>選択</span>
       </button>
+      <button type="button" class="skin-option" data-skin="matcha">
+        <span>🍵 抹茶（和モダン・目休め）</span>
+        <span>選択</span>
+      </button>
+      <button type="button" class="skin-option" data-skin="8bit">
+        <span>👾 8bit レトロ</span>
+        <span>選択</span>
+      </button>
+      <button type="button" class="skin-option" data-skin="cyberpunk">
+        <span>🌆 サイバーパンク</span>
+        <span>選択</span>
+      </button>
+      <button type="button" class="skin-option" data-skin="crimson">
+        <span>🔥 クリムゾン・ブラック</span>
+        <span>選択</span>
+      </button>
     </div>
 
     <!-- 使い方 -->
@@ -1238,7 +1561,7 @@
         <li><b>通常モード（25分 / 5分）</b>：起動時は25分/5分です。確認したいときは「高度な設定」内の「お試しデモモード（5秒/2秒）」を押してください。</li>
         <li><b>開始・リセット・フルスクリーン</b>：「開始」はそのままタイマーを開始、「リセット」は初期時間に戻し、「フルスクリーン」は全画面を切り替えます。</li>
         <li><b>目標の編集</b>：項目や ✏️ をクリックして書き換え、<b>Enter</b> で保存します。<b>↔️休日</b> で平日・休日を切り替えられます。</li>
-        <li><b>YouTube＆付箋</b>：URLを入れて「適用」で再生、黄色の付箋にメモを残せます。</li>
+        <li><b>YouTube＆付箋</b>：URLを入れて「適用」で再生、付箋にメモを残せます。</li>
       </ol>
     </div>
 
@@ -1264,7 +1587,7 @@
     <!-- このサイトについて -->
     <div id="panel-about" class="drawer-section">
       <div class="about-card">
-        <div><b>PomodoroPro（Timer v20 - v2）</b></div>
+        <div><b>PomodoroPro（v2）</b></div>
         <div>単一HTMLファイルで動作する集中・休憩タイマーです。時計・天気、平日/休日別の目標、連続記録を1画面にまとめています。</div>
       </div>
       <div class="about-card">
@@ -1272,11 +1595,11 @@
         <a class="about-link" href="https://github.com/jiro-roblox2017/pomodoropro" target="_blank" rel="noopener noreferrer">
           https://github.com/jiro-roblox2017/pomodoropro
         </a>
-        <a class="about-link" href="https://github.com/jiro-roblox2017/pomodoropro/blob/main/index.html" target="_blank" rel="noopener noreferrer">
-          index.html（ソースコード）
+        <a class="about-link" href="https://github.com/jiro-roblox2017/pomodoropro/blob/main/pomodorov2.html" target="_blank" rel="noopener noreferrer">
+          pomodorov2.html（ソースコード）
         </a>
-        <a class="about-link" href="https://jiro-roblox2017.github.io/pomodoropro/" target="_blank" rel="noopener noreferrer">
-          GitHub Pages 公開ページ
+        <a class="about-link" href="https://jiro-roblox2017.github.io/pomodoropro/pomodorov2.html" target="_blank" rel="noopener noreferrer">
+          GitHub Pages 公開ページ（v2）
         </a>
       </div>
       <div class="about-card">
@@ -1302,8 +1625,8 @@
 
       <!-- 右側に寄せた情報バー -->
       <div class="hud-right-group">
-        <!-- 右下に折り目がついた黄色の付箋 -->
-        <div class="sticky-note" aria-label="黄色の付箋">
+        <!-- 右下に折り目がついた付箋 -->
+        <div class="sticky-note" aria-label="付箋メモ">
           <div class="sticky-note-title">📌 メモ</div>
           <textarea
             id="stickyNoteArea"
@@ -1422,6 +1745,8 @@
       { label: "音: 大", gain: 0.32 }
     ];
 
+    const VALID_SKINS = ["light", "dark", "aero", "matcha", "8bit", "cyberpunk", "crimson"];
+
     const STORAGE_STREAK_KEY = "pomodoropro_streak_v2";
     const STORAGE_VOL_KEY = "pomodoropro_vol_v1";
     const STORAGE_GOALS_KEY = "pomodoropro_goals_v2";
@@ -1532,7 +1857,7 @@
     function loadSkin() {
       try {
         const s = localStorage.getItem(STORAGE_SKIN_KEY);
-        if (s === "light" || s === "dark" || s === "aero") return s;
+        if (VALID_SKINS.includes(s)) return s;
       } catch (e) {}
       return "light";
     }
@@ -1621,14 +1946,14 @@
     const resetStreakBtn = document.getElementById("resetStreakBtn");
 
     function applySkin(skin) {
-      currentSkin = skin;
-      document.body.classList.remove("skin-light", "skin-dark", "skin-aero");
-      document.body.classList.add(`skin-${skin}`);
+      currentSkin = VALID_SKINS.includes(skin) ? skin : "light";
+      document.body.classList.remove(...VALID_SKINS.map((s) => `skin-${s}`));
+      document.body.classList.add(`skin-${currentSkin}`);
       skinOptions.forEach((opt) => {
-        opt.classList.toggle("selected", opt.dataset.skin === skin);
+        opt.classList.toggle("selected", opt.dataset.skin === currentSkin);
       });
       try {
-        localStorage.setItem(STORAGE_SKIN_KEY, skin);
+        localStorage.setItem(STORAGE_SKIN_KEY, currentSkin);
       } catch (e) {}
     }
 
@@ -1688,7 +2013,6 @@
 
     document.addEventListener("fullscreenchange", syncFullscreenButton);
 
-    // Escでメニュー閉じ + Space / R / F ショートカット
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         setDrawerOpen(false);
@@ -2008,7 +2332,6 @@
       applyCycle(fVal, bVal, unitMode);
     };
 
-    // 「開始」はそのままタイマーを開始（フルスクリーンとは分離）
     startBtn.onclick = () => {
       initAudio();
       playSound("preview");
