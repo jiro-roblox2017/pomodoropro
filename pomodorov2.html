@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/jpeg" href="./imgicon.jpg" />
-  <title>PomodoroPro v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=VT323&display=swap" rel="stylesheet" />
+  <title>PomodoroPro V22</title>
   <style>
     :root {
       --bg-main: #F8F9FA;
@@ -17,6 +20,15 @@
       --accent-soft: #E3F6FF;
       --accent-text: #FFFFFF;
       --guide-color: #0095D9;
+      --logo-color-1: #212529;
+      --logo-color-2: #0095D9;
+      --clock-body-bg: linear-gradient(180deg, #F6F8FA 0%, #E2E7EC 100%);
+      --clock-body-border: #C5CDD6;
+      --clock-badge-color: #525C66;
+      --clock-screen-bg: #F9FBFD;
+      --clock-screen-border: #CBD3DC;
+      --clock-text-color: #2C333A;
+      --clock-glow: none;
       --goal-border: #212529;
       --goal-bg: #FFFFFF;
       --goal-item-bg: #F8F9FA;
@@ -27,6 +39,30 @@
       --goal-holiday-item-border: #212529;
       --weather-bg: linear-gradient(180deg, #FFFFFF 0%, #EBF7FF 100%);
       --weather-border: #8ECAE6;
+      --nostalgic-font: "DotGothic16", "MS Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", monospace;
+      --nostalgic-digital-font: "VT323", "DotGothic16", "Consolas", monospace;
+    }
+
+    /* 懐かしいフォント適用（ChromeOS / Win11 両対応 + Aero対応） */
+    body.nostalgic-enabled {
+      font-family: var(--nostalgic-font);
+      letter-spacing: 0.03em;
+    }
+
+    body.nostalgic-enabled .digital-time,
+    body.nostalgic-enabled #time {
+      font-family: var(--nostalgic-digital-font), var(--nostalgic-font);
+      letter-spacing: 0.05em;
+    }
+
+    body.skin-aero.nostalgic-enabled {
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    body.skin-aero.nostalgic-enabled .brand-logo {
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9),
+        0 3px 10px rgba(0, 149, 217, 0.25);
     }
 
     /* 🌙 ダーク */
@@ -41,6 +77,15 @@
       --accent-soft: #2C2318;
       --accent-text: #12151A;
       --guide-color: #F7971D;
+      --logo-color-1: #F8F9FA;
+      --logo-color-2: #F7971D;
+      --clock-body-bg: linear-gradient(180deg, #252A32 0%, #14181E 100%);
+      --clock-body-border: #2A3038;
+      --clock-badge-color: #9AA5B4;
+      --clock-screen-bg: #0B0E12;
+      --clock-screen-border: #2F3640;
+      --clock-text-color: #E6F7FF;
+      --clock-glow: 0 0 12px rgba(0, 176, 240, 0.65);
       --goal-border: #3A4352;
       --goal-bg: #1B2028;
       --goal-item-bg: #242B36;
@@ -65,6 +110,15 @@
       --accent-soft: #DDF5FF;
       --accent-text: #FFFFFF;
       --guide-color: #0077B6;
+      --logo-color-1: #0B3C5D;
+      --logo-color-2: #0095D9;
+      --clock-body-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(196, 238, 255, 0.86) 100%);
+      --clock-body-border: #0095D9;
+      --clock-badge-color: #0B557A;
+      --clock-screen-bg: linear-gradient(180deg, #E8F8FF 0%, #CBEFFF 100%);
+      --clock-screen-border: #00B0F0;
+      --clock-text-color: #0A3852;
+      --clock-glow: 0 1px 0 rgba(255, 255, 255, 0.85);
       --weather-bg:
         radial-gradient(circle at 25% 12%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.25) 45%, transparent 72%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(214, 244, 255, 0.82) 100%);
@@ -83,6 +137,15 @@
       --accent-soft: #DCEAC9;
       --accent-text: #FAFDF6;
       --guide-color: #2E5420;
+      --logo-color-1: #1F331A;
+      --logo-color-2: #3E6B2C;
+      --clock-body-bg: linear-gradient(180deg, #252A32 0%, #14181E 100%);
+      --clock-body-border: #3E6B2C;
+      --clock-badge-color: #A3C68C;
+      --clock-screen-bg: #0B0E12;
+      --clock-screen-border: #4D7C36;
+      --clock-text-color: #DDF2CE;
+      --clock-glow: 0 0 10px rgba(106, 153, 78, 0.5);
       --goal-border: #3E6B2C;
       --goal-bg: #FAFDF6;
       --goal-item-bg: #EEF5E4;
@@ -123,6 +186,15 @@
       --accent-soft: #2D1033;
       --accent-text: #FFFFFF;
       --guide-color: #00F0FF;
+      --logo-color-1: #00F0FF;
+      --logo-color-2: #FF2A85;
+      --clock-body-bg: linear-gradient(180deg, #19123B 0%, #0B081A 100%);
+      --clock-body-border: #00F0FF;
+      --clock-badge-color: #FF85B8;
+      --clock-screen-bg: #070512;
+      --clock-screen-border: #FF2A85;
+      --clock-text-color: #00F0FF;
+      --clock-glow: 0 0 14px rgba(0, 240, 255, 0.85);
       --goal-border: #00F0FF;
       --goal-bg: #110D29;
       --goal-item-bg: #1B143D;
@@ -133,7 +205,6 @@
       --goal-holiday-item-border: #FF2A85;
       --weather-bg: linear-gradient(180deg, #19123B 0%, #0D0921 100%);
       --weather-border: #00F0FF;
-      font-family: "Consolas", "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
     }
 
     body.skin-cyberpunk::after {
@@ -149,6 +220,14 @@
       );
       pointer-events: none;
       z-index: 999;
+    }
+
+    body.skin-cyberpunk .brand-logo {
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+    }
+
+    body.skin-cyberpunk .brand-logo-pro {
+      text-shadow: 0 0 14px rgba(255, 42, 133, 0.7);
     }
 
     body.skin-cyberpunk #time {
@@ -195,11 +274,6 @@
       box-shadow: 0 0 14px rgba(255, 42, 133, 0.5);
     }
 
-    body.skin-cyberpunk .digital-time {
-      color: #00F0FF;
-      text-shadow: 0 0 14px rgba(0, 240, 255, 0.85);
-    }
-
     body.skin-cyberpunk .sticky-note {
       background: linear-gradient(180deg, #2B1238 0%, #1A0B24 100%);
       border-color: #FF2A85;
@@ -225,6 +299,15 @@
       --accent-soft: #2E0B14;
       --accent-text: #FFFFFF;
       --guide-color: #FF3B5C;
+      --logo-color-1: #F8FAFC;
+      --logo-color-2: #FF2A4B;
+      --clock-body-bg: linear-gradient(180deg, #1E1014 0%, #0D0D11 100%);
+      --clock-body-border: #DC2626;
+      --clock-badge-color: #FDA4AF;
+      --clock-screen-bg: #090709;
+      --clock-screen-border: #E11D48;
+      --clock-text-color: #FF2A4B;
+      --clock-glow: 0 0 12px rgba(255, 42, 75, 0.7);
       --goal-border: #B91C1C;
       --goal-bg: #111115;
       --goal-item-bg: #1C191F;
@@ -235,6 +318,10 @@
       --goal-holiday-item-border: #FF4D6D;
       --weather-bg: linear-gradient(180deg, #1A0D11 0%, #0D0D11 100%);
       --weather-border: #DC2626;
+    }
+
+    body.skin-crimson .brand-logo-pro {
+      text-shadow: 0 0 12px rgba(255, 42, 75, 0.55);
     }
 
     body.skin-crimson #time {
@@ -267,15 +354,6 @@
       box-shadow: 0 2px 12px rgba(225, 29, 72, 0.45);
     }
 
-    body.skin-crimson .desk-clock-card {
-      border-color: #DC2626;
-    }
-
-    body.skin-crimson .digital-time {
-      color: #FF2A4B;
-      text-shadow: 0 0 12px rgba(255, 42, 75, 0.7);
-    }
-
     body.skin-crimson .sticky-note {
       background: linear-gradient(180deg, #261015 0%, #17090C 100%);
       border-color: #E11D48;
@@ -301,6 +379,15 @@
       --accent-soft: #3B1822;
       --accent-text: #FFFFFF;
       --guide-color: #FFCC00;
+      --logo-color-1: #FFFFFF;
+      --logo-color-2: #FFCC00;
+      --clock-body-bg: #101428;
+      --clock-body-border: #FFFFFF;
+      --clock-badge-color: #FFCC00;
+      --clock-screen-bg: #070913;
+      --clock-screen-border: #FFCC00;
+      --clock-text-color: #FFCC00;
+      --clock-glow: none;
       --goal-border: #FFFFFF;
       --goal-bg: #101428;
       --goal-item-bg: #2E3A66;
@@ -311,7 +398,10 @@
       --goal-holiday-item-border: #FFCC00;
       --weather-bg: #184E9E;
       --weather-border: #FFFFFF;
-      font-family: "MS Gothic", "Hiragino Kaku Gothic ProN", monospace;
+    }
+
+    body.skin-8bit .brand-logo {
+      text-shadow: 3px 3px 0 #070913;
     }
 
     body.skin-8bit .hamburger-btn,
@@ -392,12 +482,39 @@
       box-sizing: border-box;
     }
 
-    /* 上部：左にハンバーガーメニュー、右側に付箋・YouTube・時計・天気・目標・連続記録 */
+    /* 上部：左にハンバーガーメニュー＋ロゴ、右側に付箋・YouTube・時計・天気・目標・連続記録 */
     .hud-top {
       display: flex;
       justify-content: space-between;
-      align-items: stretch;
-      gap: 12px;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hud-left-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .brand-logo-main {
+      color: var(--logo-color-1);
+    }
+
+    .brand-logo-pro {
+      color: var(--logo-color-2);
     }
 
     .menu-trigger-wrap {
@@ -656,21 +773,20 @@
       align-items: center;
       gap: 8px;
       padding: 12px 14px;
-      border: 3px solid #2A3038;
+      border: 3px solid var(--clock-body-border);
       border-radius: 16px;
-      background: linear-gradient(180deg, #252A32 0%, #14181E 100%);
+      background: var(--clock-body-bg);
       box-sizing: border-box;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.16),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.65),
-        0 6px 14px rgba(0, 0, 0, 0.18);
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+        0 6px 14px rgba(0, 0, 0, 0.12);
       flex-shrink: 0;
     }
 
     body.skin-aero .desk-clock-card {
       border-color: #0095D9;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
         0 6px 16px rgba(0, 176, 240, 0.32);
     }
 
@@ -685,7 +801,7 @@
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.08em;
-      color: #9AA5B4;
+      color: var(--clock-badge-color);
       text-transform: uppercase;
     }
 
@@ -693,11 +809,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: #0B0E12;
-      border: 2px solid #2F3640;
+      background: var(--clock-screen-bg);
+      border: 2px solid var(--clock-screen-border);
       border-radius: 12px;
       padding: 8px 14px;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.08);
     }
 
     .digital-time {
@@ -706,8 +822,8 @@
       font-weight: 900;
       letter-spacing: 0.05em;
       font-variant-numeric: tabular-nums;
-      color: #E6F7FF;
-      text-shadow: 0 0 12px rgba(0, 176, 240, 0.65);
+      color: var(--clock-text-color);
+      text-shadow: var(--clock-glow);
       line-height: 1;
     }
 
@@ -1431,6 +1547,22 @@
       gap: 8px;
     }
 
+    .font-toggle-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text-main);
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .font-toggle-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
     .skin-option {
       display: flex;
       justify-content: space-between;
@@ -1511,7 +1643,7 @@
 
   <aside id="menuDrawer" class="menu-drawer" aria-label="メニュー">
     <div class="drawer-head">
-      <div class="drawer-title">メニュー</div>
+      <div class="drawer-title">メニュー（V22）</div>
       <button type="button" id="drawerCloseBtn" class="drawer-close">閉じる</button>
     </div>
 
@@ -1522,7 +1654,7 @@
       <button type="button" class="drawer-tab" data-tab="about">このサイトについて</button>
     </div>
 
-    <!-- スキン（7種類） -->
+    <!-- スキン（7種類）＋懐かしいフォント切替 -->
     <div id="panel-skin" class="drawer-section active">
       <div>画面のテーマスキンを選べます（自動保存）。</div>
       <button type="button" class="skin-option" data-skin="light">
@@ -1553,13 +1685,20 @@
         <span>🔥 クリムゾン・ブラック</span>
         <span>選択</span>
       </button>
+
+      <div class="drawer-box">
+        <div><b>懐かしいフォント（ChromeOS / Win11 / Aero対応）</b></div>
+        <button type="button" id="nostalgicFontBtn" class="font-toggle-btn active">
+          🕹️ 懐かしいフォント：ON（DotGothic16 / レトロ互換）
+        </button>
+      </div>
     </div>
 
     <!-- 使い方 -->
     <div id="panel-guide" class="drawer-section">
       <ol class="guide-list">
         <li><b>通常モード（25分 / 5分）</b>：起動時は25分/5分です。確認したいときは「高度な設定」内の「お試しデモモード（5秒/2秒）」を押してください。</li>
-        <li><b>開始・リセット・フルスクリーン</b>：「開始」はそのままタイマーを開始、「リセット」は初期時間に戻し、「フルスクリーン」は全画面を切り替えます。</li>
+        <li><b>連続記録ルール</b>：1日休むと連続日数がリセットされます。日曜終了後に新しい週へ入ると、今週の炎は空っぽになり連続日数だけ引き継がれます。</li>
         <li><b>目標の編集</b>：項目や ✏️ をクリックして書き換え、<b>Enter</b> で保存します。<b>↔️休日</b> で平日・休日を切り替えられます。</li>
         <li><b>YouTube＆付箋</b>：URLを入れて「適用」で再生、付箋にメモを残せます。</li>
       </ol>
@@ -1580,14 +1719,14 @@
       <div class="drawer-box">
         <div><b>保存データリセット</b></div>
         <button type="button" id="resetGoalsBtn" class="danger-btn">すべての目標をリセット</button>
-        <button type="button" id="resetStreakBtn" class="danger-btn">連続記録の炎をリセット</button>
+        <button type="button" id="resetStreakBtn" class="danger-btn">連続記録をリセット</button>
       </div>
     </div>
 
     <!-- このサイトについて -->
     <div id="panel-about" class="drawer-section">
       <div class="about-card">
-        <div><b>PomodoroPro（v2）</b></div>
+        <div><b>PomodoroPro（V22）</b></div>
         <div>単一HTMLファイルで動作する集中・休憩タイマーです。時計・天気、平日/休日別の目標、連続記録を1画面にまとめています。</div>
       </div>
       <div class="about-card">
@@ -1595,11 +1734,11 @@
         <a class="about-link" href="https://github.com/jiro-roblox2017/pomodoropro" target="_blank" rel="noopener noreferrer">
           https://github.com/jiro-roblox2017/pomodoropro
         </a>
-        <a class="about-link" href="https://github.com/jiro-roblox2017/pomodoropro/blob/main/pomodorov2.html" target="_blank" rel="noopener noreferrer">
-          pomodorov2.html（ソースコード）
+        <a class="about-link" href="https://github.com/jiro-roblox2017/pomodoropro/blob/main/pomodorov22.html" target="_blank" rel="noopener noreferrer">
+          pomodorov22.html（ソースコード）
         </a>
-        <a class="about-link" href="https://jiro-roblox2017.github.io/pomodoropro/pomodorov2.html" target="_blank" rel="noopener noreferrer">
-          GitHub Pages 公開ページ（v2）
+        <a class="about-link" href="https://jiro-roblox2017.github.io/pomodoropro/pomodorov22.html" target="_blank" rel="noopener noreferrer">
+          GitHub Pages 公開ページ（V22）
         </a>
       </div>
       <div class="about-card">
@@ -1613,19 +1752,25 @@
 
   <div class="wrap">
     <div class="hud-top">
-      <!-- 左端：ハンバーガーメニュー -->
-      <div class="menu-trigger-wrap">
-        <button type="button" id="hamburgerBtn" class="hamburger-btn" aria-label="メニューを開く">
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-          <span class="hamburger-line"></span>
-        </button>
-        <span class="hamburger-label">メニュー</span>
+      <!-- 左端：ハンバーガーメニュー＋ロゴ -->
+      <div class="hud-left-group">
+        <div class="menu-trigger-wrap">
+          <button type="button" id="hamburgerBtn" class="hamburger-btn" aria-label="メニューを開く">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+          <span class="hamburger-label">メニュー</span>
+        </div>
+
+        <div class="brand-logo" aria-label="PomodoroPRO">
+          <span class="brand-logo-main">Pomodoro</span><span class="brand-logo-pro">PRO</span>
+        </div>
       </div>
 
       <!-- 右側に寄せた情報バー -->
       <div class="hud-right-group">
-        <!-- 右下に折り目がついた付箋 -->
+        <!-- 右下に折り目がついた黄色の付箋 -->
         <div class="sticky-note" aria-label="付箋メモ">
           <div class="sticky-note-title">📌 メモ</div>
           <textarea
@@ -1747,10 +1892,11 @@
 
     const VALID_SKINS = ["light", "dark", "aero", "matcha", "8bit", "cyberpunk", "crimson"];
 
-    const STORAGE_STREAK_KEY = "pomodoropro_streak_v2";
+    const STORAGE_STREAK_KEY = "pomodoropro_streak_v22";
     const STORAGE_VOL_KEY = "pomodoropro_vol_v1";
     const STORAGE_GOALS_KEY = "pomodoropro_goals_v2";
     const STORAGE_SKIN_KEY = "pomodoropro_skin_v1";
+    const STORAGE_FONT_KEY = "pomodoropro_nostalgic_font_v22";
     const STORAGE_NOTE_KEY = "pomodoropro_sticky_note_v1";
     const STORAGE_YT_KEY = "pomodoropro_yt_url_v1";
 
@@ -1763,6 +1909,7 @@
     const ytIframe = document.getElementById("ytIframe");
     const ytUrlInput = document.getElementById("ytUrlInput");
     const ytApplyBtn = document.getElementById("ytApplyBtn");
+    const nostalgicFontBtn = document.getElementById("nostalgicFontBtn");
 
     function extractYouTubeId(raw) {
       const text = String(raw || "").trim();
@@ -1823,6 +1970,31 @@
       } catch (e) {}
     });
 
+    function loadNostalgicFont() {
+      try {
+        const raw = localStorage.getItem(STORAGE_FONT_KEY);
+        if (raw === null) return true;
+        return raw === "1";
+      } catch (e) {}
+      return true;
+    }
+
+    let nostalgicFontEnabled = loadNostalgicFont();
+
+    function applyNostalgicFont(enabled) {
+      nostalgicFontEnabled = Boolean(enabled);
+      document.body.classList.toggle("nostalgic-enabled", nostalgicFontEnabled);
+      nostalgicFontBtn.classList.toggle("active", nostalgicFontEnabled);
+      nostalgicFontBtn.textContent = nostalgicFontEnabled
+        ? "🕹️ 懐かしいフォント：ON（DotGothic16 / レトロ互換）"
+        : "🕹️ 懐かしいフォント：OFF（標準フォント）";
+      try {
+        localStorage.setItem(STORAGE_FONT_KEY, nostalgicFontEnabled ? "1" : "0");
+      } catch (e) {}
+    }
+
+    nostalgicFontBtn.onclick = () => applyNostalgicFont(!nostalgicFontEnabled);
+
     function loadGoalsByDay() {
       try {
         const raw = localStorage.getItem(STORAGE_GOALS_KEY);
@@ -1870,21 +2042,85 @@
     const DAYS = ["月", "火", "水", "木", "金", "土", "日"];
     const RESET_FLAMES = [false, false, false, false, false, false, false];
 
-    function loadFlames() {
-      try {
-        const raw = localStorage.getItem(STORAGE_STREAK_KEY);
-        if (!raw) return [...RESET_FLAMES];
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length === 7) {
-          return parsed.map(Boolean);
-        }
-      } catch (e) {}
-      return [...RESET_FLAMES];
+    /* 連続記録管理：
+       - 1日休んだら（前回記録日からの経過日数が2日以上、または翌週に入って昨日が未記録など連続が途切れたら）連続日数リセット
+       - 日曜日が終わって新しい週になったら、今週（月〜日）の炎表示は空っぽにしつつ連続日数だけ引き継ぐ */
+    function getLocalDaySerial(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = dateObj.getMonth();
+      const d = dateObj.getDate();
+      return Math.floor(Date.UTC(y, m, d) / 86400000);
     }
 
-    function saveFlames() {
+    function getMondaySerial(daySerial) {
+      // 1970-01-01 は木曜日 (day.getDay() === 4)
+      const jsDay = new Date(daySerial * 86400000).getUTCDay();
+      const monOffset = (jsDay + 6) % 7;
+      return daySerial - monOffset;
+    }
+
+    function getTodayMondayIndex(dateObj = new Date()) {
+      return (dateObj.getDay() + 6) % 7;
+    }
+
+    function createInitialStreakState(todaySerial = getLocalDaySerial()) {
+      return {
+        streakCount: 0,
+        lastActiveDaySerial: null,
+        weekStartSerial: getMondaySerial(todaySerial),
+        flames: [...RESET_FLAMES]
+      };
+    }
+
+    function normalizeStreakState(rawState, now = new Date()) {
+      const todaySerial = getLocalDaySerial(now);
+      const currentWeekStart = getMondaySerial(todaySerial);
+
+      let state = createInitialStreakState(todaySerial);
+      if (rawState && typeof rawState === "object") {
+        state.streakCount = Math.max(0, Number(rawState.streakCount) || 0);
+        state.lastActiveDaySerial =
+          typeof rawState.lastActiveDaySerial === "number" && Number.isFinite(rawState.lastActiveDaySerial)
+            ? rawState.lastActiveDaySerial
+            : null;
+        state.weekStartSerial =
+          typeof rawState.weekStartSerial === "number" && Number.isFinite(rawState.weekStartSerial)
+            ? getMondaySerial(rawState.weekStartSerial)
+            : currentWeekStart;
+        state.flames =
+          Array.isArray(rawState.flames) && rawState.flames.length === 7
+            ? rawState.flames.map(Boolean)
+            : [...RESET_FLAMES];
+      }
+
+      // 1) 1日休んだらリセット（今日と前回記録日の差が1日より大きい場合は連続リセット）
+      if (state.lastActiveDaySerial !== null && todaySerial - state.lastActiveDaySerial > 1) {
+        state.streakCount = 0;
+      }
+
+      // 2) 日曜日が終わって新しい週に入ったら今週の炎表示は空っぽにし、連続日数だけ引き継ぐ
+      if (currentWeekStart > state.weekStartSerial) {
+        state.flames = [...RESET_FLAMES];
+        state.weekStartSerial = currentWeekStart;
+      }
+
+      return state;
+    }
+
+    function loadStreakState() {
       try {
-        localStorage.setItem(STORAGE_STREAK_KEY, JSON.stringify(flames));
+        const raw = localStorage.getItem(STORAGE_STREAK_KEY);
+        if (!raw) return normalizeStreakState(null);
+        return normalizeStreakState(JSON.parse(raw));
+      } catch (e) {}
+      return normalizeStreakState(null);
+    }
+
+    let streakState = loadStreakState();
+
+    function saveStreakState() {
+      try {
+        localStorage.setItem(STORAGE_STREAK_KEY, JSON.stringify(streakState));
       } catch (e) {}
     }
 
@@ -1898,8 +2134,6 @@
       } catch (e) {}
       return 2;
     }
-
-    let flames = loadFlames();
 
     let unitMode = "min";
     let focusSec = 25 * 60;
@@ -1991,8 +2225,8 @@
     };
 
     resetStreakBtn.onclick = () => {
-      flames = [...RESET_FLAMES];
-      saveFlames();
+      streakState = createInitialStreakState(getLocalDaySerial());
+      saveStreakState();
       renderStreak();
     };
 
@@ -2176,28 +2410,11 @@
       }
     }
 
-    function getTodayMondayIndex() {
-      return (new Date().getDay() + 6) % 7;
-    }
-
-    function getStreakCount() {
-      const todayIdx = getTodayMondayIndex();
-      let consecutive = 0;
-      for (let i = 0; i < 7; i++) {
-        const idx = (todayIdx - i + 7) % 7;
-        if (flames[idx]) {
-          consecutive++;
-        } else {
-          break;
-        }
-      }
-      if (consecutive > 0) return consecutive;
-      return flames.filter(Boolean).length;
-    }
-
     function renderStreak() {
-      const count = getStreakCount();
-      streakCountTextEl.textContent = `${count}日連続！`;
+      streakState = normalizeStreakState(streakState);
+      saveStreakState();
+
+      streakCountTextEl.textContent = `${streakState.streakCount}日連続！`;
 
       streakDaysEl.innerHTML = "";
       DAYS.forEach((d, idx) => {
@@ -2206,7 +2423,7 @@
         col.setAttribute("aria-disabled", "true");
         const icon = document.createElement("div");
         icon.className = "streak-icon";
-        icon.innerHTML = flames[idx] ? "🔥" : '<span class="streak-circle"></span>';
+        icon.innerHTML = streakState.flames[idx] ? "🔥" : '<span class="streak-circle"></span>';
         const label = document.createElement("div");
         label.textContent = d;
         col.append(icon, label);
@@ -2215,9 +2432,28 @@
     }
 
     function addFlameOnCompletion() {
-      const todayIdx = getTodayMondayIndex();
-      flames[todayIdx] = true;
-      saveFlames();
+      const now = new Date();
+      const todaySerial = getLocalDaySerial(now);
+      const todayIdx = getTodayMondayIndex(now);
+
+      streakState = normalizeStreakState(streakState, now);
+
+      if (streakState.lastActiveDaySerial === null) {
+        streakState.streakCount = 1;
+      } else if (todaySerial === streakState.lastActiveDaySerial) {
+        // 同じ日にもう1サイクル完了した場合：連続日数は維持しつつ今日の炎を点灯
+        if (streakState.streakCount < 1) streakState.streakCount = 1;
+      } else if (todaySerial - streakState.lastActiveDaySerial === 1) {
+        // 前日からの連続記録
+        streakState.streakCount += 1;
+      } else {
+        // 1日以上休んでいた場合
+        streakState.streakCount = 1;
+      }
+
+      streakState.lastActiveDaySerial = todaySerial;
+      streakState.flames[todayIdx] = true;
+      saveStreakState();
       renderStreak();
     }
 
@@ -2374,12 +2610,14 @@
     }, 1000);
 
     applySkin(currentSkin);
+    applyNostalgicFont(nostalgicFontEnabled);
     updateClock();
     setInterval(updateClock, 10000);
     fetchKitaWeather();
     setInterval(fetchKitaWeather, 600000);
     renderGoals();
     renderStreak();
+    setInterval(renderStreak, 60000);
     render();
   </script>
 </body>
